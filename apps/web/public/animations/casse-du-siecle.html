@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le casse du siècle — l'enquête animée</title>
+<meta name="description" content="Animation en dix pièces d'après le livre de Sarah Knafo, Le casse du siècle (Fayard, 2026).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0F1A2E; --navy: #1B2A4E; --ink: #F5F0E6; --muted: #8A9BB8; --line: #2D3E60;
+    --red: #E63946; --gold: #D4AF37; --panel: rgba(15,26,46,0.88);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage svg { width: 100%; height: 100%; display: block; }
+
+  .hud { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+    width: min(1120px, calc(100vw - 24px)); padding: 8px 12px; border-radius: 14px;
+    background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(14px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+    display: flex; align-items: center; gap: 6px; transition: opacity .4s, transform .4s; z-index: 5; }
+  .hud.hidden { opacity: 0; transform: translate(-50%, 8px); pointer-events: none; }
+  .hud button, .pop button { background: none; border: 0; color: var(--ink); cursor: pointer; height: 32px; min-width: 32px;
+    border-radius: 8px; display: grid; place-items: center; flex: none; font: 600 12px 'JetBrains Mono', ui-monospace, monospace; }
+  .hud button:hover, .pop button:hover { background: rgba(212,175,55,.14); }
+  .hud button:focus-visible, .pop button:focus-visible { outline: 2px solid var(--gold); }
+  .hud button.on { background: var(--gold); color: var(--bg); }
+  .hud .sep { width: 1px; height: 22px; background: var(--line); flex: none; margin: 0 2px; }
+  .time { font: 500 12px 'JetBrains Mono', ui-monospace, monospace; color: var(--muted); flex: none; min-width: 86px; text-align: center; }
+  .track { position: relative; flex: 1; height: 28px; cursor: pointer; touch-action: none; min-width: 80px; }
+  .track .rail { position: absolute; left: 0; right: 0; top: 13px; height: 3px; background: #2A3A5A; border-radius: 2px; }
+  .track .fill { position: absolute; left: 0; top: 13px; height: 3px; background: var(--gold); border-radius: 2px; }
+  .track .mark { position: absolute; top: 8px; width: 2px; height: 13px; background: #4A5D82; border-radius: 1px; transform: translateX(-1px); }
+  .track .knob { position: absolute; top: 8px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px var(--bg), 0 1px 6px rgba(0,0,0,.4); }
+  .tipbar { position: absolute; bottom: 32px; transform: translateX(-50%); padding: 4px 8px; border-radius: 6px; white-space: nowrap;
+    background: var(--ink); font: 500 11px 'JetBrains Mono', monospace; color: var(--bg); pointer-events: none; display: none; }
+  .hud .chapter { font: 600 11px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--gold); width: 210px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; padding: 0 8px; display: block; }
+
+  .pop { position: fixed; z-index: 6; background: #13213A; border: 1px solid var(--line); border-radius: 12px; padding: 6px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.45); display: none; min-width: 260px; }
+  .pop.open { display: block; }
+  .pop button { width: 100%; justify-content: start; display: flex; gap: 10px; align-items: center; padding: 0 10px; font: 500 13px 'Inter', sans-serif; height: 34px; }
+  .pop button .n { font: 600 11px 'JetBrains Mono', monospace; color: var(--gold); width: 22px; }
+  .pop button.cur { background: rgba(212,175,55,.16); }
+  .pop .title { font: 600 10.5px 'JetBrains Mono', monospace; letter-spacing: .14em; color: var(--muted); padding: 6px 10px 4px; text-transform: uppercase; }
+
+  .back { position: fixed; top: 16px; right: 18px; z-index: 5; font: 500 12px 'Inter', sans-serif; color: var(--muted);
+    text-decoration: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); transition: opacity .4s; }
+  .back:hover { color: var(--ink); }
+  .back.hidden { opacity: 0; pointer-events: none; }
+  .paused-hint { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 5; font: 500 12px 'JetBrains Mono', monospace;
+    color: var(--bg); background: var(--gold); padding: 6px 12px; border-radius: 8px; display: none; }
+  .paused-hint.show { display: block; }
+  body.bare .hud, body.bare .back, body.bare .pop { display: none !important; }
+  body.embedded .back { display: none; }
+  @media (max-width: 720px) {
+    .hide-sm { display: none !important; }
+    .hud { gap: 2px; padding: 6px 8px; bottom: 8px; }
+    .hud .chapter { width: 110px; }
+    .time { min-width: 70px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage" aria-label="Animation : Le casse du siècle" role="img"></div>
+<a class="back" href="/casse-du-siecle">← Le livre</a>
+<div class="paused-hint" id="paused-hint">Fin de pièce · Espace ou → pour continuer</div>
+
+<div class="hud" id="hud">
+  <button id="prev" aria-label="Pièce précédente" title="Pièce précédente (←)">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="2.5" y="3" width="2" height="10" rx="1"/><path d="M13 3v10L6 8z"/></svg>
+  </button>
+  <button id="play" aria-label="Lecture / pause" title="Lecture / pause (Espace)"></button>
+  <button id="next" aria-label="Pièce suivante" title="Pièce suivante (→)">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="11.5" y="3" width="2" height="10" rx="1"/><path d="M3 3v10l7-5z"/></svg>
+  </button>
+  <button id="restart" class="hide-sm" aria-label="Rejouer" title="Rejouer (R)">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"/></svg>
+  </button>
+  <div class="time" id="time">0:00 / 0:00</div>
+  <div class="track" id="track"><div class="rail"></div><div class="fill" id="fill"></div><div class="knob" id="knob"></div><div class="tipbar" id="tipbar"></div></div>
+  <button class="chapter" id="chapter" title="Pièces du dossier (S)" aria-haspopup="true"></button>
+  <span class="sep hide-sm"></span>
+  <button id="speed" class="hide-sm" title="Vitesse (+ / −)">1×</button>
+  <button id="presenter" class="hide-sm" title="Mode présentateur : pause à la fin de chaque pièce (P)" aria-pressed="false">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="8" rx="1.2"/><path d="M8 10.5v3M5.5 13.5h5"/></svg>
+  </button>
+  <button id="fs" aria-label="Plein écran" title="Plein écran (F)">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
+  </button>
+</div>
+<div class="pop" id="scenes-pop"></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script>
+/*
+ * Le casse du siècle — enquête animée en dix pièces.
+ * Tous les chiffres et citations viennent du livre de Sarah Knafo,
+ * « Le casse du siècle » (Fayard, 2026). Scène 1920×1080 en SVG,
+ * timeline GSAP unique, donc entièrement « scrubbable ».
+ *
+ * Paramètres d'URL : ?chrome=0 (sans contrôles), ?autoplay=0,
+ * ?t=<secondes>, ?scene=<n>, ?speed=<x>, ?presenter=1.
+ */
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const W = 1920, H = 1080;
+  const C = {
+    bg: "#0F1A2E", navy: "#1B2A4E", navy2: "#2D4A7C", blue: "#4A7BC8",
+    paper: "#F5F0E6", paperLine: "#D9D1C0", ink: "#1B2A4E",
+    red: "#E63946", redD: "#C41E2A", gold: "#D4AF37",
+    white: "#FFFFFF", text: "#F5F0E6", muted: "#8A9BB8", line: "#2D3E60",
+  };
+  const F = {
+    sans: "Inter, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
+    serif: "'Playfair Display', Georgia, serif",
+    mono: "'JetBrains Mono', ui-monospace, Menlo, monospace",
+    type: "'Courier Prime', 'Courier New', monospace",
+  };
+  const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const eur = (v) => nf.format(Math.round(v)) + " €";
+
+  // ── petits outils SVG ────────────────────────────────────────────────────
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, str, o) {
+    o = o || {};
+    const t = el("text", {
+      x, y, "font-family": o.font || F.sans, "font-size": o.size || 32,
+      "font-weight": o.w || 500, fill: o.fill || C.text, "text-anchor": o.anchor || "start",
+    }, parent);
+    if (o.italic) t.setAttribute("font-style", "italic");
+    if (o.ls) t.setAttribute("letter-spacing", o.ls);
+    if (o.opacity != null) t.setAttribute("opacity", o.opacity);
+    const lines = String(str).split("\n");
+    if (lines.length === 1) t.textContent = str;
+    else lines.forEach((ln, i) => {
+      const s = el("tspan", { x, dy: i === 0 ? 0 : (o.lh || (o.size || 32) * 1.3) }, t);
+      s.textContent = ln;
+    });
+    return t;
+  }
+  const rect = (p, x, y, w, h, o) => el("rect", Object.assign({ x, y, width: w, height: h }, o || {}), p);
+  const g = (p, o) => el("g", o || {}, p);
+
+  // Graine fixe pour les « lignes » de la fiche de paie
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+
+  // ── scène et timeline ────────────────────────────────────────────────────
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "xMidYMid meet" });
+  document.getElementById("stage").appendChild(svg);
+  const defs = el("defs", {}, svg);
+  defs.innerHTML = `
+    <radialGradient id="vig" cx="50%" cy="45%" r="75%">
+      <stop offset="0%" stop-color="#1D2E52"/><stop offset="100%" stop-color="#0A1222"/>
+    </radialGradient>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0H0V60" fill="none" stroke="#FFFFFF" stroke-opacity=".035" stroke-width="1"/>
+    </pattern>
+    <pattern id="tape" width="760" height="56" patternUnits="userSpaceOnUse">
+      <rect width="760" height="56" fill="${C.gold}"/>
+      <text x="0" y="37" font-family="${F.mono}" font-weight="700" font-size="24" letter-spacing="3" fill="#111">SCÈNE DE CRIME · NE PAS FRANCHIR · SCÈNE DE CRIME · NE PAS FRANCHIR ·</text>
+    </pattern>
+    <linearGradient id="shadowCorridor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".55"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity=".45"/>
+    </filter>`;
+  rect(svg, 0, 0, W, H, { fill: "url(#vig)" });
+  rect(svg, 0, 0, W, H, { fill: "url(#grid)" });
+
+  // En-tête permanent : « PIÈCE 03 / 10 · AUTOPSIE »
+  const header = g(svg);
+  const hdrLeft = txt(header, 120, 92, "", { font: F.mono, size: 20, w: 700, fill: C.gold, ls: 3 });
+  txt(header, W - 120, 92, "LE CASSE DU SIÈCLE · SARAH KNAFO", { font: F.mono, size: 18, w: 500, fill: C.muted, anchor: "end", ls: 3 });
+  rect(header, 120, 112, W - 240, 1, { fill: C.line });
+
+  const tl = gsap.timeline({ paused: true });
+  const scenes = [];
+  const counters = [];   // valeurs calculées à partir de tl.time(), donc exactes au scrub
+  let cursor = 0;
+
+  function scene(title, dur, build, keep) {
+    const root = g(svg);
+    gsap.set(root, { autoAlpha: 0 });
+    const start = cursor;
+    const at = (t) => start + t;
+    tl.to(root, { autoAlpha: 1, duration: 0.6, ease: "power1.out" }, start);
+    build(root, at, dur);
+    if (!keep) tl.to(root, { autoAlpha: 0, duration: 0.6, ease: "power1.in" }, start + dur - 0.6);
+    scenes.push({ title, time: start, end: start + dur, n: scenes.length + 1 });
+    cursor = start + dur;
+  }
+  function counter(node, from, to, t, dur, fmt, ease) {
+    counters.push({ node, from, to, t, dur, fmt, ease: gsap.parseEase(ease || "power2.out") });
+    node.textContent = fmt(from);
+  }
+  const show = (target, t, o) => tl.from(target, Object.assign({ opacity: 0, y: 24, duration: 0.7, ease: "power2.out" }, o || {}), t);
+  const hide = (target, t, o) => tl.to(target, Object.assign({ opacity: 0, duration: 0.5 }, o || {}), t);
+  const grow = (target, t, o) => tl.from(target, Object.assign({ scaleX: 0, transformOrigin: "0% 50%", duration: 0.9, ease: "power3.out" }, o || {}), t);
+
+  function heading(root, at, title, sub) {
+    const h = txt(root, 120, 196, title, { font: F.serif, size: 64, w: 900, fill: C.white });
+    show(h, at(0.3));
+    if (sub) { const s = txt(root, 122, 250, sub, { size: 28, w: 500, fill: C.muted }); show(s, at(0.7)); }
+  }
+  function stamp(root, x, y, label, rot, t, size) {
+    const s = g(root, { transform: `translate(${x} ${y}) rotate(${rot})` });
+    const inner = g(s);
+    const fs = size || 30;
+    const w = label.length * fs * 0.66 + 40;
+    rect(inner, -w / 2, -fs * 0.95, w, fs * 1.6, { fill: "none", stroke: C.red, "stroke-width": 4, rx: 6 });
+    txt(inner, 0, fs * 0.25, label, { font: F.mono, size: fs, w: 700, fill: C.red, anchor: "middle", ls: 2 });
+    tl.from(inner, { scale: 2.4, opacity: 0, duration: 0.35, ease: "power4.in", transformOrigin: "50% 50%" }, t);
+    return s;
+  }
+  function hbars(root, at, x, y, rows, o) {
+    // rows: [label, value, highlight]
+    const scale = o.scale, rowH = o.rowH || 76, barX = x + (o.labelW || 260);
+    rows.forEach((r, i) => {
+      const yy = y + i * rowH;
+      const hi = !!r[2];
+      const lab = txt(root, x, yy + 34, r[0], { size: 28, w: hi ? 800 : 500, fill: hi ? C.white : C.muted });
+      const b = rect(root, barX, yy + 6, r[1] * scale, 40, { fill: hi ? C.red : C.navy2, rx: 4 });
+      const v = txt(root, barX + r[1] * scale + 14, yy + 36, "", { font: F.mono, size: 28, w: 700, fill: hi ? C.red : C.text });
+      const t0 = at(o.t + i * (o.step || 0.25));
+      show(lab, t0, { y: 0, x: -12 });
+      grow(b, t0);
+      counter(v, 0, r[1], t0, 0.9, (n) => nf.format(Math.round(n)) + (o.unit || ""));
+      show(v, t0 + 0.2, { y: 0 });
+    });
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 1. OUVERTURE
+  // ════════════════════════════════════════════════════════════════════════
+  scene("Ouverture", 13, (root, at) => {
+    const lines = [
+      "« Ils vont nous dire que la France est un grand pays. »",
+      "« Ils vont nous parler de la dette et du déficit. »",
+      "« Ils vont surtout beaucoup parler d'eux-mêmes. »",
+    ];
+    lines.forEach((l, i) => {
+      const t = txt(root, W / 2, 430 + i * 80, l, { font: F.serif, size: 44, w: 700, fill: C.muted, anchor: "middle", italic: true });
+      show(t, at(0.5 + i * 1.1));
+      hide(t, at(4.6));
+    });
+    const casse = txt(root, W / 2, 560, "Ça s'appelle un casse.", { font: F.serif, size: 120, w: 900, fill: C.white, anchor: "middle" });
+    show(casse, at(5.1), { scale: 0.92, transformOrigin: "50% 50%", y: 0 });
+    hide(casse, at(7.2));
+
+    const tape1 = g(root, { transform: "translate(-80 250) rotate(-7)" });
+    rect(tape1, 0, 0, 2200, 56, { fill: "url(#tape)" });
+    const tape2 = g(root, { transform: "translate(-120 840) rotate(5)" });
+    rect(tape2, 0, 0, 2300, 56, { fill: "url(#tape)" });
+    grow(tape1.firstChild, at(7.3), { duration: 0.8 });
+    grow(tape2.firstChild, at(7.6), { duration: 0.8 });
+
+    const t1 = txt(root, W / 2, 520, "LE CASSE", { font: F.serif, size: 168, w: 900, fill: C.white, anchor: "middle", ls: 6 });
+    const t2 = txt(root, W / 2, 690, "DU SIÈCLE", { font: F.serif, size: 168, w: 900, fill: C.gold, anchor: "middle", ls: 6 });
+    show(t1, at(7.9), { y: 40 });
+    show(t2, at(8.3), { y: 40 });
+    const sub = txt(root, W / 2, 770, "Une enquête en dix pièces · d'après le livre de Sarah Knafo", { font: F.mono, size: 26, w: 500, fill: C.text, anchor: "middle", ls: 2 });
+    show(sub, at(9.2));
+    const cap = txt(root, W / 2, 960, "Un casse légal, validé par le Parlement, publié au Journal officiel.\nIl se chiffre en milliers de milliards d'euros.", { size: 26, w: 500, fill: C.muted, anchor: "middle", lh: 36 });
+    show(cap, at(10.2));
+  });
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 2. LA SCÈNE DU CRIME — la fiche de paie de Nicolas Durand
+  // ════════════════════════════════════════════════════════════════════════
+  scene("La scène du crime", 17, (root, at) => {
+    heading(root, at, "La scène du crime", "Tous les mois, un vol a lieu chez vous. La seule trace : une feuille de papier.");
+
+    const slip = g(root, { transform: "rotate(-2 450 650)", filter: "url(#soft)" });
+    rect(slip, 150, 310, 600, 690, { fill: C.paper, rx: 6 });
+    txt(slip, 190, 368, "BULLETIN DE SALAIRE", { font: F.type, size: 30, w: 700, fill: C.ink });
+    txt(slip, 190, 404, "Nicolas Durand · salarié, salaire médian", { font: F.type, size: 20, fill: "#5B6478" });
+    rect(slip, 190, 422, 520, 2, { fill: C.ink, opacity: 0.6 });
+    for (let i = 0; i < 20; i++) {
+      const yy = 448 + i * 20;
+      rect(slip, 190, yy, 120 + rnd() * 170, 7, { fill: C.paperLine, rx: 3 });
+      rect(slip, 560 - rnd() * 40, yy, 40 + rnd() * 30, 7, { fill: C.paperLine, rx: 3 });
+      rect(slip, 650 - rnd() * 20, yy, 30 + rnd() * 30, 7, { fill: C.paperLine, rx: 3 });
+    }
+    rect(slip, 190, 862, 520, 2, { fill: C.ink, opacity: 0.6 });
+    txt(slip, 710, 890, "Total versé par l'employeur : 3 922 €", { font: F.type, size: 18, fill: "#5B6478", anchor: "end" });
+    txt(slip, 190, 952, "NET À PAYER AU SALARIÉ", { font: F.type, size: 22, w: 700, fill: C.ink });
+    txt(slip, 710, 952, "2 079 €", { font: F.type, size: 34, w: 700, fill: C.ink, anchor: "end" });
+    show(slip, at(0.9), { y: 60, rotation: 4, transformOrigin: "50% 50%" });
+
+    // cercles d'enquêteur
+    const c1 = el("ellipse", { cx: 512, cy: 884, rx: 222, ry: 26, fill: "none", stroke: C.red, "stroke-width": 4, transform: "rotate(-2 450 650)" }, root);
+    const c2 = el("ellipse", { cx: 450, cy: 942, rx: 285, ry: 36, fill: "none", stroke: C.red, "stroke-width": 4, transform: "rotate(-2 450 650)" }, root);
+    [c1, c2].forEach((c, i) => {
+      c.setAttribute("pathLength", 1); c.setAttribute("stroke-dasharray", 1); c.setAttribute("stroke-dashoffset", 1);
+      tl.to(c, { attr: { "stroke-dashoffset": 0 }, duration: 0.8, ease: "power2.inOut" }, at(2.4 + i * 1.1));
+    });
+
+    // barre : 3 922 € → 2 079 € + 1 842 €
+    const X = 900, BW = 860, net = 2079, tot = 3922;
+    const wNet = BW * net / tot, wCut = BW - wNet;
+    const lab = txt(root, X, 386, "Ce que vaut vraiment son travail", { size: 28, w: 600, fill: C.muted });
+    show(lab, at(4.0));
+    const bNet = rect(root, X, 410, wNet, 120, { fill: C.navy2, rx: 6 });
+    const bCut = rect(root, X + wNet, 410, wCut, 120, { fill: C.navy2, rx: 6 });
+    grow(bNet, at(4.2)); grow(bCut, at(4.5));
+    const vTot = txt(root, X + BW / 2, 488, "3 922 €", { font: F.mono, size: 52, w: 700, fill: C.white, anchor: "middle" });
+    show(vTot, at(4.8), { y: 0 });
+    hide(vTot, at(6.0), { duration: 0.3 });
+    tl.to(bCut, { attr: { fill: C.red }, duration: 0.5 }, at(6.1));
+    tl.to(bCut, { y: 160, duration: 0.9, ease: "power2.in" }, at(6.9));
+    const vNet = txt(root, X + wNet / 2, 488, "2 079 €", { font: F.mono, size: 46, w: 700, fill: C.white, anchor: "middle" });
+    const vNetL = txt(root, X + wNet / 2, 568, "arrive sur son compte", { size: 22, fill: C.muted, anchor: "middle" });
+    show(vNet, at(6.3), { y: 0 }); show(vNetL, at(6.5), { y: 0 });
+    const vCut = txt(root, X + wNet + wCut / 2, 650, "1 842 € · 47 %", { font: F.mono, size: 40, w: 700, fill: C.white, anchor: "middle" });
+    const vCutL = txt(root, X + wNet + wCut / 2, 728, "prélevés en chemin,\ndans un couloir sombre", { size: 22, fill: C.red, anchor: "middle", lh: 30, w: 600 });
+    show(vCut, at(7.8), { y: 0 }); show(vCutL, at(8.0), { y: 0 });
+
+    // compteurs
+    const stats = [
+      ["par mois", 1842, (v) => eur(v), 9.2],
+      ["par an", 22000, (v) => "+ de " + eur(v), 10.8],
+      ["sur une carrière", 1000000, (v) => "+ de " + eur(v), 12.4],
+    ];
+    stats.forEach((s, i) => {
+      const x = X + [0, 200, 520][i];
+      const l = txt(root, x, 840, s[0].toUpperCase(), { font: F.mono, size: 20, w: 700, fill: C.gold, ls: 2 });
+      const v = txt(root, x, 892, "", { font: F.mono, size: 36, w: 700, fill: i === 2 ? C.red : C.white });
+      show(l, at(s[3])); show(v, at(s[3]));
+      counter(v, 0, s[1], at(s[3]), 1.2, s[2]);
+    });
+    const foot = txt(root, X, 962, "Et ce ne sont que les charges : TVA, impôts locaux, accises… viennent ensuite.", { size: 22, fill: C.muted, italic: true });
+    show(foot, at(14));
+  });
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 3. AUTOPSIE — le maquillage des deux colonnes
+  // ════════════════════════════════════════════════════════════════════════
+  scene("Autopsie", 15, (root, at) => {
+    heading(root, at, "Autopsie", "Deux colonnes : une exception française. Et un maquillage.");
+
+    const L = g(root);
+    txt(L, 140, 360, "CE QUE NICOLAS CROIT", { font: F.mono, size: 22, w: 700, fill: C.muted, ls: 3 });
+    const rows = [["Traitement brut", "2 800 €"], ["− cotisations salariales", "644 €"], ["= net avant impôt", "2 156 €"]];
+    rows.forEach((r, i) => {
+      const y = 440 + i * 76;
+      const a = txt(L, 140, y, r[0], { font: F.type, size: 38, fill: C.text });
+      const b = txt(L, 820, y, r[1], { font: F.type, size: 38, w: 700, fill: C.text, anchor: "end" });
+      show([a, b], at(1.2 + i * 0.6), { y: 0, x: -14 });
+    });
+    rect(L, 140, 466, 680, 2, { fill: C.line });
+    const naive = txt(L, 140, 700, "« On ne m'a pris que 644 €. »", { font: F.serif, size: 40, w: 700, fill: C.white, italic: true });
+    show(naive, at(3.4));
+
+    // colonne cachée
+    const R = g(root);
+    txt(R, 1000, 360, "CE QU'ON LUI PREND VRAIMENT", { font: F.mono, size: 22, w: 700, fill: C.red, ls: 3 });
+    const hid = g(R);
+    rect(hid, 1000, 392, 780, 150, { fill: "rgba(230,57,70,.08)", stroke: C.red, "stroke-width": 2, "stroke-dasharray": "10 8", rx: 8 });
+    txt(hid, 1030, 452, "Cotisations « patronales »", { size: 32, w: 700, fill: C.white });
+    txt(hid, 1030, 498, "la colonne de droite, qu'on vous fait ignorer", { size: 24, fill: C.muted });
+    txt(hid, 1750, 478, "1 122 €", { font: F.mono, size: 46, w: 700, fill: C.red, anchor: "end" });
+    show(hid, at(4.6), { x: 60, y: 0 });
+
+    const eq = txt(R, 1000, 640, "644 € + 1 122 € =", { font: F.mono, size: 40, w: 700, fill: C.text });
+    const tot = txt(R, 1460, 640, "", { font: F.mono, size: 64, w: 700, fill: C.red });
+    show(eq, at(6.2), { y: 0 }); show(tot, at(6.6), { y: 0 });
+    counter(tot, 644, 1766, at(6.6), 1.2, eur);
+    const ir = txt(R, 1000, 700, "… et il faut encore ajouter l'impôt sur le revenu.", { size: 26, fill: C.muted });
+    show(ir, at(8));
+    const trick = txt(R, 1000, 770, "Le « brut » n'a aucune réalité : 3 922 − 1 122 = 2 800 €.\nUne étape de calcul, placée tout en haut pour tromper l'œil.", { size: 24, fill: C.text, lh: 34 });
+    show(trick, at(8.8));
+
+    const bottom = g(root);
+    rect(bottom, 140, 880, 1640, 1, { fill: C.line });
+    const combos = txt(bottom, 140, 958, "", { font: F.mono, size: 52, w: 700, fill: C.gold });
+    counter(combos, 0, 1.7, at(10.6), 1.6, (v) => nf1.format(v) + " milliard");
+    const cl = txt(bottom, 560, 952, "de combinaisons possibles pour calculer votre salaire.", { size: 30, w: 600, fill: C.white });
+    show(combos, at(10.6), { y: 0 }); show(cl, at(10.9), { y: 0 });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 4. LIGNE PAR LIGNE — le circuit absurde
+  // ════════════════════════════════════════════════════════════════════════
+  scene("Ligne par ligne", 18, (root, at) => {
+    heading(root, at, "Ligne par ligne", "La fiche de paie remise au clair : 1 842 € prélevés, 47 % de ce que paie l'employeur.");
+    const cards = [
+      { tag: "FAMILLE", big: "142 € versés · 142 € reçus", a: ["versé", 142], b: ["reçu", 142],
+        d: "Le couple Durand cotise 2 × 71 € d'allocations familiales\net touche… 142 €. Un aller-retour dont vous payez les frais." },
+      { tag: "CHÔMAGE", big: "≈ 60 000 € cotisés", a: ["cotisé", 60000], b: ["touché", 18000],
+        d: "42 ans de travail, une année de chômage : 18 000 € touchés.\nIl faudrait plus de trois ans sans emploi pour récupérer sa mise." },
+      { tag: "RETRAITE", big: "876 € par mois", a: ["pension", 1500], b: ["min. vieillesse", 1000],
+        d: "22 % de son travail, toute une carrière. Pension : ≈ 1 500 €,\nà peine 500 € de plus que le minimum vieillesse." },
+      { tag: "L'IMPÔT SUR L'IMPÔT", big: "imposé sur 2 306 €", a: ["imposé", 2306], b: ["perçu", 2156],
+        d: "Mutuelle patronale (70 €) + CSG/CRDS non déductible (80 €) :\n150 € imposés sans jamais avoir été touchés." },
+    ];
+    cards.forEach((c, i) => {
+      const x = 120 + (i % 2) * 850, y = 300 + Math.floor(i / 2) * 340;
+      const k = g(root);
+      rect(k, x, y, 820, 310, { fill: "rgba(27,42,78,.75)", stroke: C.line, "stroke-width": 1.5, rx: 14 });
+      txt(k, x + 32, y + 52, c.tag, { font: F.mono, size: 20, w: 700, fill: C.red, ls: 3 });
+      txt(k, x + 32, y + 112, c.big, { font: F.serif, size: 46, w: 900, fill: C.white });
+      txt(k, x + 32, y + 168, c.d, { size: 22, fill: C.muted, lh: 31 });
+      // mini barres comparatives
+      const max = Math.max(c.a[1], c.b[1]), bw = 230;
+      [c.a, c.b].forEach((p, j) => {
+        const by = y + 236 + j * 34;
+        txt(k, x + 32, by + 18, p[0], { font: F.mono, size: 16, w: 500, fill: C.muted });
+        const bar = rect(k, x + 200, by + 2, bw * p[1] / max, 20, { fill: j === 0 ? C.gold : C.navy2, rx: 3 });
+        txt(k, x + 210 + bw * p[1] / max, by + 19, eur(p[1]), { font: F.mono, size: 17, w: 700, fill: C.text });
+        grow(bar, at(2.6 + i * 3.4 + j * 0.2));
+      });
+      show(k, at(1.6 + i * 3.4), { y: 40 });
+    });
+    const q = txt(root, W / 2, 1010, "« Dans n'importe quelle affaire, un tel écart entre la mise et le gain s'appelle une escroquerie. »", { font: F.serif, size: 28, w: 700, fill: C.gold, anchor: "middle", italic: true });
+    show(q, at(14.6));
+  });
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 5. LES LOIS DE L'ENQUÊTEUR
+  // ════════════════════════════════════════════════════════════════════════
+  scene("Les lois de l'enquêteur", 21, (root, at) => {
+    heading(root, at, "Les lois de l'enquêteur", "Trois phrases pour dissiper le brouillard.");
+    const laws = [
+      "Vous êtes la seule\nressource de l'État.",
+      "Le pouvoir d'achat n'est pas l'argent\nque l'État vous donne, mais celui\nqu'il ne vous prend pas.",
+      "Ce n'est pas parce que l'État\ndépense plus que vous\nobtiendrez davantage.",
+    ];
+    const spans = [[0.8, 6.8], [6.8, 13.8], [13.8, 21]];
+    const items = laws.map((l, i) => {
+      const it = g(root);
+      const y = 360 + i * 210;
+      txt(it, 120, y + 10, "LOI N° " + (i + 1), { font: F.mono, size: 20, w: 700, fill: C.gold, ls: 3 });
+      txt(it, 120, y + 58, l, { size: 32, w: 700, fill: C.white, lh: 42 });
+      show(it, at(spans[i][0]), { x: -20, y: 0 });
+      return it;
+    });
+    // mise en évidence de la loi active
+    items.forEach((it, i) => {
+      if (i < 2) tl.to(it, { opacity: 0.3, duration: 0.4 }, at(spans[i][1]));
+    });
+    const panel = (i) => { const p = g(root); show(p, at(spans[i][0] + 0.3), { y: 20 }); if (i < 2) hide(p, at(spans[i][1] - 0.5)); return p; };
+    const PX = 1000;
+
+    // Loi 1
+    const p1 = panel(0);
+    rect(p1, PX, 340, 780, 600, { fill: "rgba(27,42,78,.6)", rx: 18, stroke: C.line });
+    const you = g(p1); el("circle", { cx: PX + 200, cy: 600, r: 110, fill: C.navy2 }, you);
+    txt(you, PX + 200, 614, "VOUS", { font: F.mono, size: 36, w: 700, fill: C.white, anchor: "middle" });
+    const st = g(p1); el("circle", { cx: PX + 580, cy: 600, r: 110, fill: "none", stroke: C.gold, "stroke-width": 3, "stroke-dasharray": "8 8" }, st);
+    txt(st, PX + 580, 614, "ÉTAT", { font: F.mono, size: 36, w: 700, fill: C.gold, anchor: "middle" });
+    const arrow = el("path", { d: `M${PX + 320} 600 H${PX + 456}`, stroke: C.gold, "stroke-width": 6, "marker-end": "", fill: "none" }, p1);
+    el("path", { d: `M${PX + 450} 584 L${PX + 470} 600 L${PX + 450} 616 Z`, fill: C.gold }, p1);
+    grow(arrow, at(2.4), { duration: 0.6 });
+    const coins = [];
+    for (let i = 0; i < 4; i++) {
+      const c = el("circle", { cx: PX + 290, cy: 600, r: 14, fill: C.gold }, p1);
+      coins.push(c);
+      tl.fromTo(c, { x: 0, opacity: 0 }, { x: 180, opacity: 1, duration: 0.9, ease: "power1.inOut", repeat: 0 }, at(2.8 + i * 0.6));
+      tl.to(c, { opacity: 0, duration: 0.2 }, at(3.7 + i * 0.6));
+    }
+    const l1 = txt(p1, PX + 390, 820, "L'argent public n'existe pas.\nL'argent public, c'est votre argent.", { font: F.serif, size: 34, w: 700, fill: C.white, anchor: "middle", lh: 46 });
+    show(l1, at(4.2));
+    const l1b = txt(p1, PX + 390, 420, "Le Trésor public, c'est vous.", { size: 26, fill: C.muted, anchor: "middle" });
+    show(l1b, at(1.6));
+
+    // Loi 2 : 100 € traversent la machine
+    const p2 = panel(1);
+    rect(p2, PX, 340, 780, 600, { fill: "rgba(27,42,78,.6)", rx: 18, stroke: C.line });
+    txt(p2, PX + 390, 410, "100 € pris dans la poche gauche…", { size: 28, w: 600, fill: C.muted, anchor: "middle" });
+    const desks = ["Collecte", "Instruction", "Vérification", "Versement", "Contrôle"];
+    desks.forEach((d, i) => {
+      const dx = PX + 60 + i * 140;
+      const dk = g(p2);
+      rect(dk, dx, 600, 120, 70, { fill: C.navy, stroke: C.navy2, "stroke-width": 2, rx: 8 });
+      txt(dk, dx + 60, 641, d, { font: F.mono, size: 14, w: 700, fill: C.text, anchor: "middle" });
+      show(dk, at(7.6 + i * 0.15), { y: 10 });
+      const bite = txt(p2, dx + 60, 720, "− frais", { font: F.mono, size: 16, w: 700, fill: C.red, anchor: "middle" });
+      show(bite, at(8.9 + i * 0.75), { y: -10 });
+    });
+    const coin = g(p2);
+    el("circle", { cx: PX + 70, cy: 520, r: 52, fill: C.gold }, coin);
+    const cv = txt(coin, PX + 70, 532, "", { font: F.mono, size: 30, w: 700, fill: C.bg, anchor: "middle" });
+    counter(cv, 100, 70, at(8.6), 3.8, (v) => Math.round(v) + " €", "none");
+    show(coin, at(8.0), { scale: 0, transformOrigin: "50% 50%", y: 0 });
+    tl.to(coin, { x: 640, duration: 3.8, ease: "none" }, at(8.6));
+    tl.to(coin.firstChild, { attr: { r: 42 }, duration: 3.8, ease: "none" }, at(8.6));
+    const l2 = txt(p2, PX + 390, 820, "… l'État n'en rend jamais 100.\nIl en rend 80, 70, parfois moins.", { font: F.serif, size: 34, w: 700, fill: C.white, anchor: "middle", lh: 46 });
+    show(l2, at(12.0));
+
+    // Loi 3 : la religion des moyens
+    const p3 = panel(2);
+    rect(p3, PX, 340, 780, 600, { fill: "rgba(27,42,78,.6)", rx: 18, stroke: C.line });
+    txt(p3, PX + 40, 410, "BUDGET DE LA JUSTICE EN DIX ANS", { font: F.mono, size: 18, w: 700, fill: C.gold, ls: 2 });
+    const sc = 30;
+    const bj1 = rect(p3, PX + 40, 440, 8 * sc, 46, { fill: C.navy2, rx: 4 });
+    const bj2 = rect(p3, PX + 40, 500, 12.5 * sc, 46, { fill: C.gold, rx: 4 });
+    txt(p3, PX + 52 + 8 * sc, 474, "8 Md€", { font: F.mono, size: 26, w: 700, fill: C.text });
+    txt(p3, PX + 52 + 12.5 * sc, 534, "12,5 Md€  (+ de 50 %)", { font: F.mono, size: 26, w: 700, fill: C.gold });
+    grow(bj1, at(14.6)); grow(bj2, at(14.9));
+    const res = txt(p3, PX + 40, 600, "Résultat : une affaire ordinaire de violences\nattend plus de deux ans avant d'être jugée.", { size: 24, fill: C.text, lh: 34 });
+    show(res, at(15.8));
+    txt(p3, PX + 40, 712, "AGENTS PUBLICS DEPUIS 1997", { font: F.mono, size: 18, w: 700, fill: C.gold, ls: 2 });
+    const ag = txt(p3, PX + 40, 770, "", { font: F.mono, size: 46, w: 700, fill: C.white });
+    counter(ag, 0, 23, at(16.6), 1.2, (v) => "+ " + Math.round(v) + " %  · + 1 million");
+    show(ag, at(16.6), { y: 0 });
+    const l3 = txt(p3, PX + 390, 880, "La « religion des moyens ». Pour quel résultat ?", { font: F.serif, size: 30, w: 700, fill: C.red, anchor: "middle", italic: true });
+    show(l3, at(18.0));
+  });
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 6. LA VICTIME — vous travaillez pour l'État à partir du 16
+  // ════════════════════════════════════════════════════════════════════════
+  scene("La victime", 17, (root, at) => {
+    heading(root, at, "La victime : vous", "Le contribuable français. Il a mille visages, mais il porte toujours le même nom : le vôtre.");
+    const cal = g(root);
+    txt(cal, 120, 350, "UN MOIS DE TRAVAIL", { font: F.mono, size: 20, w: 700, fill: C.gold, ls: 3 });
+    const cw = 104, ch = 86;
+    for (let d = 1; d <= 30; d++) {
+      const col = (d - 1) % 7, row = Math.floor((d - 1) / 7);
+      const x = 120 + col * (cw + 8), y = 378 + row * (ch + 8);
+      const cell = g(cal);
+      const r = rect(cell, x, y, cw, ch, { fill: C.navy, stroke: C.line, rx: 8 });
+      txt(cell, x + 14, y + 36, String(d), { font: F.mono, size: 26, w: 700, fill: C.text });
+      show(cell, at(0.9 + d * 0.025), { y: 10, duration: 0.4 });
+      if (d >= 16) tl.to(r, { attr: { fill: C.red }, duration: 0.25 }, at(3.6 + (d - 16) * 0.12));
+    }
+    const lab = txt(root, 120, 880, "À partir du 16 de chaque mois, vous ne travaillez plus\npour vous, mais pour l'Administration, et pour elle seule.", { size: 28, w: 600, fill: C.white, lh: 40 });
+    show(lab, at(5.8));
+
+    const big = txt(root, 1040, 400, "", { font: F.serif, size: 120, w: 900, fill: C.red });
+    counter(big, 0, 45, at(1.4), 1.6, (v) => Math.round(v) + " %");
+    show(big, at(1.4), { y: 0 });
+    const bigL = txt(root, 1340, 360, "de la richesse produite\nest prélevée", { size: 28, w: 600, fill: C.text, lh: 36 });
+    show(bigL, at(1.8));
+    txt(root, 1040, 470, "PRÉLÈVEMENTS OBLIGATOIRES, % DU PIB", { font: F.mono, size: 18, w: 700, fill: C.gold, ls: 2 });
+    hbars(root, at, 1040, 490, [
+      ["États-Unis", 25], ["Suisse", 27], ["Royaume-Uni", 33], ["Allemagne", 40], ["Moyenne UE", 40], ["France", 45, true],
+    ], { t: 7.0, scale: 9, labelW: 230, rowH: 66, unit: " %" });
+    const gap = txt(root, 1040, 950, "Revenir à la moyenne européenne :\n150 milliards d'euros prélevés en moins.", { size: 26, w: 600, fill: C.gold, lh: 36 });
+    show(gap, at(10.4));
+  });
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 7. OÙ VA L'ARGENT — 1 714 Md€, 4,7 Md€ par jour
+  // ════════════════════════════════════════════════════════════════════════
+  scene("Où va l'argent ?", 17, (root, at, dur) => {
+    heading(root, at, "Où va l'argent ?", "1 714 milliards d'euros de dépenses publiques par an. Record du monde développé.");
+    const day = txt(root, 120, 440, "", { font: F.serif, size: 140, w: 900, fill: C.white });
+    counter(day, 0, 4.7, at(1.0), 1.4, (v) => nf1.format(v) + " Md€");
+    show(day, at(1.0), { y: 0 });
+    const dayL = txt(root, 124, 492, "dépensés chaque jour de l'année", { size: 30, w: 600, fill: C.gold });
+    show(dayL, at(1.4));
+
+    const tk = g(root);
+    rect(tk, 120, 540, 760, 150, { fill: "rgba(230,57,70,.1)", stroke: C.red, "stroke-width": 1.5, rx: 12 });
+    txt(tk, 148, 584, "DEPUIS LE DÉBUT DE CETTE PIÈCE, L'ÉTAT A DÉPENSÉ", { font: F.mono, size: 17, w: 700, fill: C.red, ls: 1.5 });
+    const tv = txt(tk, 148, 660, "", { font: F.mono, size: 58, w: 700, fill: C.white });
+    const perSec = 4.7e9 / 86400; // ≈ 54 398 € par seconde
+    counter(tv, 0, perSec * (dur - 2.4), at(2.2), dur - 2.4, eur, "none");
+    show(tk, at(2.0));
+
+    const per = txt(root, 120, 770, "25 000 € par Français, nourrissons compris.\n100 000 € par an pour une famille de quatre.", { size: 30, w: 600, fill: C.text, lh: 42 });
+    show(per, at(4.6));
+
+    txt(root, 1040, 350, "DÉPENSE PUBLIQUE, % DU PIB", { font: F.mono, size: 18, w: 700, fill: C.gold, ls: 2 });
+    hbars(root, at, 1040, 372, [
+      ["Irlande", 22], ["Suisse", 31], ["Suède", 47], ["Allemagne", 49], ["France", 57, true],
+    ], { t: 6.4, scale: 8, labelW: 200, rowH: 70, unit: " %" });
+
+    // répartition
+    const parts = [["Sécurité sociale", 800, C.navy2], ["État", 670, C.blue], ["Collectivités", 320, C.gold]];
+    const sum = parts.reduce((a, p) => a + p[1], 0);
+    let x = 120;
+    const split = g(root);
+    txt(split, 120, 858, "RÉPARTITION APPROXIMATIVE", { font: F.mono, size: 18, w: 700, fill: C.muted, ls: 2 });
+    parts.forEach((p, i) => {
+      const w = 1680 * p[1] / sum;
+      const r = rect(split, x, 876, w - 6, 50, { fill: p[2], rx: 6 });
+      txt(split, x + 16, 910, p[0], { size: 24, w: 700, fill: i === 2 ? C.bg : C.white });
+      txt(split, x + 2, 958, `≈ ${p[1]} Md€`, { font: F.mono, size: 20, w: 700, fill: C.muted });
+      grow(r, at(10.4 + i * 0.3));
+      x += w;
+    });
+    show(split, at(10.2), { y: 0 });
+    const soft = txt(root, W / 2, 1030, "« La folie dépensière n'est pas un bug. Elle est le logiciel. »", { font: F.serif, size: 28, w: 700, fill: C.gold, anchor: "middle", italic: true });
+    show(soft, at(13.2));
+  });
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 8. LA DETTE — la boule de neige
+  // ════════════════════════════════════════════════════════════════════════
+  scene("La dette", 16, (root, at) => {
+    heading(root, at, "La dette : rendre le casse éternel", "« La dette n'est pas une bombe à retardement. C'est une boule de neige lancée sur une pente. »");
+    const x0 = 140, y0 = 420, x1 = 1780, y1 = 990;
+    const slope = el("path", { d: `M${x0} ${y0} L${x1} ${y1} L${x0} ${y1} Z`, fill: "rgba(45,74,124,.25)" }, root);
+    const edge = el("path", { d: `M${x0} ${y0} L${x1} ${y1}`, stroke: C.navy2, "stroke-width": 4, fill: "none" }, root);
+    show(slope, at(0.8), { y: 0 }); grow(edge, at(0.8), { duration: 1.2 });
+    const years = [[0.04, "1974"], [0.36, "2000"], [0.62, "2017"], [0.86, "2025"]];
+    years.forEach(([p, y]) => {
+      const px = x0 + (x1 - x0) * p, py = y0 + (y1 - y0) * p;
+      const m = g(root);
+      rect(m, px - 1, py + 8, 2, 22, { fill: C.muted });
+      txt(m, px, py + 58, y, { font: F.mono, size: 22, w: 700, fill: C.muted, anchor: "middle" });
+      show(m, at(1.4 + p * 6.5), { y: 0 });
+    });
+    // boule
+    const ang = Math.atan2(y1 - y0, x1 - x0);
+    const ball = g(root);
+    const bc = el("circle", { cx: 0, cy: 0, r: 18, fill: C.paper }, ball);
+    const swirl = el("path", { d: "M-10 -4 Q0 -14 10 -4", stroke: "#AEB7C7", "stroke-width": 4, fill: "none", "stroke-linecap": "round" }, ball);
+    const placeAt = (p, r) => ({ x: x0 + (x1 - x0) * p + Math.sin(ang) * r, y: y0 + (y1 - y0) * p - Math.cos(ang) * r });
+    const s0 = placeAt(0.04, 18), s1 = placeAt(0.86, 118);
+    gsap.set(ball, { x: s0.x, y: s0.y });
+    show(ball, at(1.4), { y: s0.y - 30, scale: 0.2, transformOrigin: "50% 50%" });
+    tl.to(ball, { x: s1.x, y: s1.y, duration: 6.5, ease: "power2.in" }, at(1.6));
+    tl.to(bc, { attr: { r: 118 }, duration: 6.5, ease: "power2.in" }, at(1.6));
+    tl.to(swirl, { rotation: 900, transformOrigin: "50% 50%", duration: 6.5, ease: "power2.in" }, at(1.6));
+    tl.to(swirl, { opacity: 0, duration: 0.6 }, at(4.0));
+    const debt = txt(root, s1.x, s1.y + 16, "", { font: F.mono, size: 40, w: 700, fill: C.bg, anchor: "middle" });
+    counter(debt, 0, 3500, at(1.6), 6.5, (v) => nf.format(Math.round(v)) + " Md€", "power2.in");
+    show(debt, at(7.9), { y: 0 });
+
+    const stats = [
+      ["Déficits sans interruption", "depuis 1974"],
+      ["50 000 € à rembourser", "par Français, sans jamais avoir signé"],
+      ["65 Md€ d'intérêts en 2025", "37 Md€ de plus qu'en 2020"],
+      ["≈ le budget de l'Éducation", "rien que pour les intérêts"],
+    ];
+    stats.forEach((s, i) => {
+      const k = g(root);
+      const y = 350 + i * 96;
+      rect(k, 1120, y - 36, 6, 70, { fill: i === 2 ? C.red : C.gold });
+      txt(k, 1146, y, s[0], { size: 32, w: 800, fill: C.white });
+      txt(k, 1146, y + 32, s[1], { size: 22, fill: C.muted });
+      show(k, at(3.0 + i * 1.6), { x: 30, y: 0 });
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 9. LES SUSPECTS — fausses pistes et vrais coupables
+  // ════════════════════════════════════════════════════════════════════════
+  scene("Les suspects", 20, (root, at) => {
+    heading(root, at, "Les suspects", "« Rien n'est plus trompeur qu'un fait évident. » — Sherlock Holmes");
+    const lineup = g(root);
+    for (let i = 0; i <= 5; i++) {
+      rect(lineup, 120, 330 + i * 52, 1680, 1, { fill: C.line });
+      txt(lineup, 1810, 336 + i * 52, (200 - i * 20) + "", { font: F.mono, size: 14, fill: C.muted });
+    }
+    const sus = ["Les milliardaires", "Le marché", "Les retraités", "L'Union\neuropéenne", "La mondia-\nlisation", "L'immigration", "La conjoncture", "Le président de\nla République", "Les Français"];
+    const cw = 172, gap = 13;
+    sus.forEach((s, i) => {
+      const x = 130 + i * (cw + gap), y = 318;
+      const k = g(lineup);
+      rect(k, x, y, cw, 270, { fill: "rgba(27,42,78,.85)", stroke: C.line, rx: 10 });
+      el("circle", { cx: x + cw / 2, cy: y + 74, r: 34, fill: "#3A4B6E" }, k);
+      el("path", { d: `M${x + 26} ${y + 178} Q${x + cw / 2} ${y + 96} ${x + cw - 26} ${y + 178} Z`, fill: "#3A4B6E" }, k);
+      txt(k, x + 14, y + 30, "N° " + (i + 1), { font: F.mono, size: 16, w: 700, fill: C.gold });
+      txt(k, x + cw / 2, y + 214, s, { size: 19, w: 700, fill: C.white, anchor: "middle", lh: 24 });
+      show(k, at(0.9 + i * 0.18), { y: 30 });
+      stamp(lineup, x + cw / 2, y + 120, "FAUSSE PISTE", -16, at(3.0 + i * 0.5), 19);
+    });
+    const shrink = txt(root, W / 2, 650, "Les fausses pistes sont écartées. Faites entrer les accusés.", { font: F.serif, size: 36, w: 700, fill: C.gold, anchor: "middle", italic: true });
+    show(shrink, at(8.0));
+    tl.to(lineup, { opacity: 0.25, duration: 0.6 }, at(8.6));
+
+    const real = ["Une bureaucratie\nproliférante", "Une dépense\npublique hors\nde contrôle", "Des élus\nclientélistes", "Une inflation\nde normes", "Des incitations\ninversées"];
+    const rw = 316, rg = 15;
+    real.forEach((r, i) => {
+      const x = 140 + i * (rw + rg), y = 700;
+      const k = g(root);
+      rect(k, x, y, rw, 170, { fill: "rgba(230,57,70,.12)", stroke: C.red, "stroke-width": 2.5, rx: 12 });
+      txt(k, x + 22, y + 40, "ACCUSÉ N° " + (i + 1), { font: F.mono, size: 16, w: 700, fill: C.red, ls: 2 });
+      txt(k, x + 22, y + 84, r, { size: 26, w: 800, fill: C.white, lh: 32 });
+      show(k, at(9.4 + i * 0.7), { y: 30 });
+    });
+    const acc = txt(root, W / 2, 960, "Complices : l'école, l'université, les médias et la culture d'État.", { size: 30, w: 600, fill: C.text, anchor: "middle" });
+    show(acc, at(14.0));
+    const ar = txt(root, W / 2, 1020, "« C'est le règne de Personne… nul n'y répond de rien. » — Hannah Arendt", { font: F.serif, size: 26, w: 700, fill: C.muted, anchor: "middle", italic: true });
+    show(ar, at(15.6));
+  });
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 10. LE VERDICT — Tribunal du contribuable français
+  // ════════════════════════════════════════════════════════════════════════
+  scene("Le verdict", 22, (root, at) => {
+    const doc = g(root, { filter: "url(#soft)" });
+    const DX = 420, DW = 1080;
+    rect(doc, DX, 140, DW, 880, { fill: C.paper, rx: 6 });
+    show(doc, at(0.4), { y: 60 });
+    const ink = g(root);
+    let clipN = 0;
+    const typeLine = (y, s, o, t, dur) => {
+      const id = "clip" + (++clipN);
+      const cp = el("clipPath", { id }, defs);
+      const cr = rect(cp, DX, y - 60, 0, 90);
+      const tx = txt(ink, o.anchor === "middle" ? DX + DW / 2 : DX + 70, y, s, Object.assign({ font: F.type, size: 26, fill: C.ink }, o));
+      tx.setAttribute("clip-path", `url(#${id})`);
+      tl.to(cr, { attr: { width: DW }, duration: dur || 1.0, ease: "none" }, t);
+      return tx;
+    };
+    typeLine(222, "TRIBUNAL DU CONTRIBUABLE FRANÇAIS", { size: 38, w: 700, anchor: "middle" }, at(1.0), 0.9);
+    typeLine(266, "Audience publique du jour où vous avez refermé ce livre", { size: 22, italic: true, anchor: "middle", fill: "#5B6478" }, at(1.9), 0.9);
+    typeLine(336, "LE PEUPLE FRANÇAIS,", { w: 700 }, at(2.9), 0.5);
+    const vu = [
+      "Vu la fiche de paie, pièce numéro un du dossier ;",
+      "Vu l'abondance des moyens et l'absence totale de résultats ;",
+      "Vu les 3 500 milliards de dette, contractés sans consentement ;",
+      "Vu les plus de 130 milliards d'euros d'économies identifiées ;",
+      "Vu que 68 % des Français sont prêts à mettre fin au casse ;",
+    ];
+    vu.forEach((v, i) => typeLine(386 + i * 44, v, { size: 24 }, at(3.5 + i * 0.85), 0.8));
+    typeLine(650, "PAR CES MOTIFS", { w: 700, anchor: "middle" }, at(8.0), 0.5);
+    const ord = [
+      "Dit que le casse du siècle est constitué ;",
+      "Ordonne de dépenser moins pour taxer moins,",
+      "pour que les Français gagnent plus ;",
+      "Ordonne les quinze résolutions, soumises au peuple",
+      "par référendum, sans sursis.",
+    ];
+    ord.forEach((v, i) => typeLine(704 + i * 44, v, { size: 26, w: i === 0 ? 700 : 400 }, at(8.7 + i * 0.8), 0.75));
+    const st = stamp(root, DX + DW - 230, 960, "CASSE CONSTITUÉ", -9, at(13.2), 34);
+    tl.to([doc, ink, st], { opacity: 0, y: -30, duration: 0.8, ease: "power2.in" }, at(15.4));
+
+    // carte finale
+    const end = g(root);
+    rect(end, 0, 0, W, H, { fill: C.bg, opacity: 0.94 });
+    txt(end, W / 2, 470, "Ce document est une fiction.", { font: F.serif, size: 72, w: 700, fill: C.white, anchor: "middle" });
+    txt(end, W / 2, 570, "Mais son exécution ne dépend que de nous.", { font: F.serif, size: 72, w: 900, fill: C.gold, anchor: "middle", italic: true });
+    rect(end, W / 2 - 60, 640, 120, 3, { fill: C.red });
+    txt(end, W / 2, 720, "LE CASSE DU SIÈCLE · SARAH KNAFO · FAYARD, 2026", { font: F.mono, size: 24, w: 700, fill: C.text, anchor: "middle", ls: 4 });
+    txt(end, W / 2, 790, "Faites le test de votre propre fiche de paie sur sarahknafo.fr", { size: 26, w: 500, fill: C.muted, anchor: "middle" });
+    show(end, at(16.0), { y: 0, duration: 1.0 });
+  }, true);
+
+  tl.set({}, {}, cursor);
+  const duration = cursor;
+
+  // ── rendu des compteurs + en-tête ────────────────────────────────────────
+  const sceneAt = (t) => scenes.filter((s) => s.time <= t + 0.01).pop() || scenes[0];
+  function render() {
+    const t = tl.time();
+    counters.forEach((c) => {
+      const p = Math.min(1, Math.max(0, (t - c.t) / c.dur));
+      c.node.textContent = c.fmt(c.from + (c.to - c.from) * c.ease(p));
+    });
+    const s = sceneAt(t);
+    const label = s.n === 1 ? "DOSSIER · LE CASSE DU SIÈCLE" : `PIÈCE ${String(s.n).padStart(2, "0")} / ${scenes.length} · ${s.title.toUpperCase()}`;
+    if (hdrLeft.textContent !== label) hdrLeft.textContent = label;
+    hud();
+  }
+  tl.eventCallback("onUpdate", render);
+
+  // ── lecteur ──────────────────────────────────────────────────────────────
+  const params = new URLSearchParams(location.search);
+  if (params.get("chrome") === "0") document.body.classList.add("bare");
+  try { if (window.self !== window.top) document.body.classList.add("embedded"); } catch (e) { document.body.classList.add("embedded"); }
+  const $ = (id) => document.getElementById(id);
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>';
+  const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>';
+  const track = $("track");
+  scenes.forEach((s) => {
+    if (s.time <= 0) return;
+    const m = document.createElement("div");
+    m.className = "mark"; m.style.left = (s.time / duration) * 100 + "%";
+    track.appendChild(m);
+  });
+
+  let lastPlaying = null, lastScene = null;
+  function hud() {
+    const t = tl.time();
+    $("time").textContent = `${fmt(t)} / ${fmt(duration)}`;
+    const p = (t / duration) * 100;
+    $("fill").style.width = p + "%"; $("knob").style.left = p + "%";
+    const playing = !tl.paused() && t < duration;
+    if (playing !== lastPlaying) { $("play").innerHTML = playing ? ICON_PAUSE : ICON_PLAY; lastPlaying = playing; }
+    const s = sceneAt(t);
+    if (s !== lastScene) { $("chapter").textContent = `${String(s.n).padStart(2, "0")} · ${s.title}`; lastScene = s; buildPop(); }
+  }
+  function seek(t) { tl.pause(); tl.seek(Math.max(0, Math.min(duration, t)), false); render(); $("paused-hint").classList.remove("show"); }
+  function play() {
+    if (tl.time() >= duration - 0.05) tl.seek(0);
+    $("paused-hint").classList.remove("show");
+    tl.play(); hud();
+  }
+  function toggle() { tl.paused() || tl.time() >= duration ? play() : (tl.pause(), hud()); }
+  function goScene(i) { const s = scenes[Math.max(0, Math.min(scenes.length - 1, i))]; const was = !tl.paused(); seek(s.time + 0.001); if (was) play(); }
+  const cur = () => scenes.indexOf(sceneAt(tl.time()));
+
+  $("play").onclick = toggle;
+  $("restart").onclick = () => { seek(0); play(); };
+  $("prev").onclick = () => { const i = cur(); goScene(tl.time() - scenes[i].time > 1.5 ? i : i - 1); };
+  $("next").onclick = () => goScene(cur() + 1);
+
+  // vitesse
+  const speeds = [0.75, 1, 1.25, 1.5, 2];
+  let si = Math.max(0, speeds.indexOf(parseFloat(params.get("speed")) || 1));
+  if (si < 0) si = 1;
+  const setSpeed = (i) => { si = Math.max(0, Math.min(speeds.length - 1, i)); tl.timeScale(speeds[si]); $("speed").textContent = speeds[si] + "×"; };
+  $("speed").onclick = () => setSpeed((si + 1) % speeds.length);
+  setSpeed(si);
+
+  // mode présentateur
+  let presenter = params.get("presenter") === "1";
+  try { if (!params.has("presenter")) presenter = localStorage.getItem("casse-presenter") === "1"; } catch (e) {}
+  const setPresenter = (v) => {
+    presenter = v; $("presenter").classList.toggle("on", v); $("presenter").setAttribute("aria-pressed", String(v));
+    try { localStorage.setItem("casse-presenter", v ? "1" : "0"); } catch (e) {}
+  };
+  $("presenter").onclick = () => setPresenter(!presenter);
+  setPresenter(presenter);
+  let prevT = 0;
+  gsap.ticker.add(() => {
+    const t = tl.time();
+    if (presenter && !tl.paused()) {
+      const stop = scenes.find((s) => s.n < scenes.length && prevT < s.end - 0.7 && t >= s.end - 0.7);
+      if (stop) { tl.pause(); tl.seek(stop.end - 0.7, false); render(); $("paused-hint").classList.add("show"); }
+    }
+    prevT = tl.time();
+  });
+
+  // piste
+  const tip = $("tipbar");
+  const tAt = (e) => { const r = track.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * duration; };
+  let dragging = false, resume = false;
+  track.addEventListener("pointerdown", (e) => { dragging = true; resume = !tl.paused(); track.setPointerCapture(e.pointerId); seek(tAt(e)); });
+  track.addEventListener("pointermove", (e) => {
+    const t = tAt(e), r = track.getBoundingClientRect();
+    tip.style.display = "block"; tip.style.left = (e.clientX - r.left) + "px";
+    tip.textContent = `${fmt(t)} · ${sceneAt(t).title}`;
+    if (dragging) seek(t);
+  });
+  track.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+  track.addEventListener("pointerup", () => { dragging = false; if (resume) play(); });
+
+  // menu des pièces
+  const pop = $("scenes-pop");
+  function buildPop() {
+    const c = sceneAt(tl.time());
+    pop.innerHTML = '<div class="title">Pièces du dossier</div>' + scenes.map((s, i) =>
+      `<button data-i="${i}" class="${s === c ? "cur" : ""}"><span class="n">${String(s.n).padStart(2, "0")}</span>${s.title}</button>`).join("");
+  }
+  pop.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; goScene(+b.dataset.i); pop.classList.remove("open"); });
+  const openPop = () => {
+    buildPop();
+    const r = $("chapter").getBoundingClientRect();
+    pop.classList.add("open");
+    pop.style.left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.left)) + "px";
+    pop.style.top = (r.top - pop.offsetHeight - 8) + "px";
+  };
+  $("chapter").onclick = (e) => { e.stopPropagation(); pop.classList.contains("open") ? pop.classList.remove("open") : openPop(); };
+  document.addEventListener("click", (e) => { if (!pop.contains(e.target)) pop.classList.remove("open"); });
+
+  // plein écran
+  const fs = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+  $("fs").onclick = fs;
+
+  // clavier
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === " " || k === "k") { e.preventDefault(); toggle(); }
+    else if (k === "ArrowRight") { if ($("paused-hint").classList.contains("show")) play(); else goScene(cur() + 1); }
+    else if (k === "ArrowLeft") $("prev").click();
+    else if (k === "r" || k === "R") $("restart").click();
+    else if (k === "f" || k === "F") fs();
+    else if (k === "s" || k === "S") $("chapter").click();
+    else if (k === "p" || k === "P") setPresenter(!presenter);
+    else if (k === "+" || k === "=") setSpeed(si + 1);
+    else if (k === "-") setSpeed(si - 1);
+    else if (k === "Escape") pop.classList.remove("open");
+    else if (/^[1-9]$/.test(k)) goScene(+k - 1);
+    else if (k === "0") goScene(9);
+    else return;
+    wake();
+  });
+
+  // masquer les contrôles au repos
+  let idle;
+  const wake = () => {
+    $("hud").classList.remove("hidden"); document.querySelector(".back").classList.remove("hidden");
+    clearTimeout(idle);
+    idle = setTimeout(() => { if (!tl.paused() && !pop.classList.contains("open")) { $("hud").classList.add("hidden"); document.querySelector(".back").classList.add("hidden"); } }, 2600);
+  };
+  ["pointermove", "pointerdown", "touchstart"].forEach((ev) => document.addEventListener(ev, wake, { passive: true }));
+
+  // démarrage (après chargement des polices, pour éviter les sauts de texte)
+  const fontsReady = Promise.race([
+    Promise.all(["700 16px 'Playfair Display'", "900 16px 'Playfair Display'", "600 16px Inter", "700 16px 'JetBrains Mono'", "400 16px 'Courier Prime'"].map((f) => document.fonts.load(f))),
+    new Promise((r) => setTimeout(r, 2500)),
+  ]);
+  fontsReady.then(() => {
+    let t0 = parseFloat(params.get("t")) || 0;
+    const sc = parseInt(params.get("scene"), 10);
+    if (sc >= 1 && sc <= scenes.length) t0 = scenes[sc - 1].time + 0.001;
+    tl.seek(t0, false); render();
+    if (params.get("autoplay") !== "0" && params.get("chrome") !== "0") play();
+    wake();
+    window.__casse = { tl, scenes, duration, seek, render };
+    document.body.dataset.ready = "1";
+    document.body.dataset.scenes = scenes.map((s) => s.time).join(",") + "|" + duration.toFixed(2);
+  });
+})();
+</script>
+</body>
+</html>

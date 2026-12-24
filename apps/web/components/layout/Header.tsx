@@ -8,6 +8,7 @@ const navigation = [
   { name: 'Accueil', href: '/' },
   { name: 'Les Chiffres', href: '/messages' },
   { name: 'Paris', href: '/donnees' },
+  { name: 'Le Casse du siècle', href: '/casse-du-siecle' },
   { name: 'Programme', href: '/programme' },
   { name: 'S\'engager', href: '/engagement' },
 ]
