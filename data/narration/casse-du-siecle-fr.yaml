@@ -1,0 +1,59 @@
+# Voix off française de apps/web/public/animations/casse-du-siecle.html.
+# Régénérer (moteur Kokoro, hors ligne une fois le modèle en cache) :
+#   uv run --python 3.12 --with kokoro --with soundfile --with 'misaki[en]' --with pip --with pyyaml \
+#       python scripts/generate_narration.py
+#
+# `at` = seconde de la timeline où la phrase démarre. Débuts des pièces :
+# 0 Ouverture · 13 Scène du crime · 30 Autopsie · 45 Ligne par ligne ·
+# 63 Lois · 84 Victime · 101 Où va l'argent · 118 Dette · 134 Suspects · 154 Verdict.
+# Les nombres sont écrits en toutes lettres pour une prononciation correcte.
+engine: kokoro
+lang: f
+voice: ff_siwis
+speed: 1.05
+output: apps/web/public/animations/casse-du-siecle/narration-fr.mp3
+duration: 178
+
+cues:
+  # 1. Ouverture
+  - { at: 0.3,   text: "Ils vont nous dire que la France est un grand pays. Ils vont surtout beaucoup parler d'eux-mêmes." }
+  - { at: 5.3,   text: "Ce qui nous arrive porte un nom. Ça s'appelle un casse." }
+  - { at: 8.8,   text: "Le casse du siècle. Un casse légal, validé par le Parlement." }
+  # 2. La scène du crime
+  - { at: 13.8,  text: "Tous les mois, un vol a lieu chez vous. La seule trace : votre fiche de paie." }
+  - { at: 18.3,  text: "L'employeur de Nicolas Durand verse trois mille neuf cent vingt-deux euros. Nicolas en reçoit deux mille soixante-dix-neuf." }
+  - { at: 25.7,  text: "En chemin, près de la moitié a disparu. Plus d'un million d'euros sur une carrière." }
+  # 3. Autopsie
+  - { at: 30.8,  text: "Autopsie. Nicolas croit qu'on ne lui a pris que six cent quarante-quatre euros." }
+  - { at: 35.4,  text: "Mais il existe une seconde colonne, qu'on lui fait ignorer : mille cent vingt-deux euros de plus." }
+  - { at: 41.1,  text: "Et un virgule sept milliard de façons de calculer un salaire." }
+  # 4. Ligne par ligne
+  - { at: 45.3,  text: "Ligne par ligne, le circuit devient absurde." }
+  - { at: 48.4,  text: "Le couple Durand verse cent quarante-deux euros d'allocations familiales. Et il touche… cent quarante-deux euros." }
+  - { at: 55.0,  text: "Au chômage : soixante mille euros cotisés, dix-huit mille touchés." }
+  - { at: 59.2,  text: "Et même l'impôt est imposé." }
+  # 5. Les lois de l'enquêteur
+  - { at: 63.8,  text: "Première loi : vous êtes la seule ressource de l'État. L'argent public, c'est le vôtre." }
+  - { at: 70.0,  text: "Deuxième loi : le pouvoir d'achat, c'est l'argent que l'État ne vous prend pas. Sur cent euros pris, il en rend soixante-dix." }
+  - { at: 77.4,  text: "Troisième loi : dépenser plus ne donne pas davantage. Le budget de la justice a augmenté de moitié. Les délais, eux, s'allongent." }
+  # 6. La victime
+  - { at: 85.2,  text: "La victime, c'est vous. Quarante-cinq pour cent de la richesse produite est prélevée." }
+  - { at: 90.8,  text: "À partir du seize de chaque mois, vous ne travaillez plus pour vous, mais pour l'Administration." }
+  - { at: 96.3,  text: "Revenir à la moyenne européenne, ce serait cent cinquante milliards prélevés en moins." }
+  # 7. Où va l'argent ?
+  - { at: 101.8, text: "Où va l'argent ? Mille sept cent quatorze milliards d'euros de dépenses publiques." }
+  - { at: 107.2, text: "Quatre virgule sept milliards chaque jour. Vingt-cinq mille euros par Français, nourrissons compris." }
+  - { at: 113.8, text: "La folie dépensière n'est pas un bug. Elle est le logiciel." }
+  # 8. La dette
+  - { at: 118.8, text: "La dette n'est pas une bombe à retardement. C'est une boule de neige." }
+  - { at: 123.2, text: "Des déficits sans interruption depuis mille neuf cent soixante-quatorze. Trois mille cinq cents milliards aujourd'hui." }
+  - { at: 130.2, text: "Cinquante mille euros par Français, sans que personne n'ait rien signé." }
+  # 9. Les suspects
+  - { at: 134.5, text: "Les suspects. Les milliardaires, le marché, les retraités, l'Europe, la mondialisation…" }
+  - { at: 139.9, text: "Autant de fausses pistes." }
+  - { at: 142.6, text: "Les vrais accusés : une bureaucratie proliférante, une dépense publique hors de contrôle, des élus clientélistes, une inflation de normes, des incitations inversées." }
+  # 10. Le verdict
+  - { at: 155.0, text: "Le Tribunal du contribuable français." }
+  - { at: 158.0, text: "Vu la fiche de paie. Vu trois mille cinq cents milliards de dette, contractés sans consentement." }
+  - { at: 163.5, text: "Le tribunal dit que le casse du siècle est constitué. Il ordonne de dépenser moins, pour taxer moins, pour que les Français gagnent plus." }
+  - { at: 171.6, text: "Ce document est une fiction. Mais son exécution ne dépend que de nous." }
