@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
-import { Maximize2, BookOpen } from 'lucide-react'
+import Link from 'next/link'
+import { Maximize2, BookOpen, Film, Clock } from 'lucide-react'
+import { chapitres } from './chapitres'
 
 export const metadata: Metadata = {
   title: 'Le casse du siècle — l’enquête animée | Sarah Knafo',
   description:
-    'Dix pièces animées d’après le livre de Sarah Knafo, Le casse du siècle (Fayard, 2026) : la fiche de paie, la dépense publique, la dette, les suspects et le verdict.',
+    'Le livre de Sarah Knafo, Le casse du siècle (Fayard, 2026), en animations : une bande-annonce en dix pièces, puis une animation par chapitre.',
 }
 
 const ANIMATION_URL = '/animations/casse-du-siecle.html'
@@ -33,8 +35,9 @@ export default function CasseDuSieclePage() {
           Le casse du siècle, <span className="text-reconquete-gold">l’enquête animée</span>
         </h1>
         <p className="mt-4 max-w-3xl text-lg text-gray-300">
-          Dix pièces à conviction, tirées du livre de Sarah Knafo, pour comprendre où part la moitié de ce que
-          vous produisez. Chaque chiffre vient du livre.
+          La bande-annonce : dix pièces à conviction, tirées du livre de Sarah Knafo, pour comprendre où part la
+          moitié de ce que vous produisez. Puis, chapitre par chapitre, l’enquête en détail. Chaque chiffre vient du
+          livre.
         </p>
       </section>
 
@@ -42,7 +45,7 @@ export default function CasseDuSieclePage() {
         <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
           <iframe
             src={ANIMATION_URL}
-            title="Le casse du siècle — animation en dix pièces"
+            title="Le casse du siècle — bande-annonce en dix pièces"
             className="absolute inset-0 h-full w-full"
             allow="fullscreen"
             allowFullScreen
@@ -62,10 +65,55 @@ export default function CasseDuSieclePage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-8">
+        <h2 className="flex items-center gap-3 font-display text-2xl font-bold sm:text-3xl">
+          <Film className="h-6 w-6 text-reconquete-gold" aria-hidden="true" />
+          Chapitre par chapitre
+        </h2>
+        <p className="mt-2 text-gray-300">Une animation par chapitre, avec voix off. Les suivantes arrivent.</p>
+        <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {chapitres.map((c) => {
+            const label = /^\d+$/.test(c.numero) ? `Chapitre ${c.numero}` : c.numero
+            const body = (
+              <>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-reconquete-gold">
+                  {label}
+                </span>
+                <h3 className="mt-1 font-bold leading-snug">{c.titre}</h3>
+                {c.resume && <p className="mt-1 text-sm text-gray-300">{c.resume}</p>}
+                <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold">
+                  {c.animation ? (
+                    <span className="text-reconquete-gold">▶ Voir l’animation · {c.duree}</span>
+                  ) : (
+                    <span className="flex items-center gap-1.5 text-gray-500">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Bientôt
+                    </span>
+                  )}
+                </p>
+              </>
+            )
+            return (
+              <li key={c.slug}>
+                {c.animation ? (
+                  <Link
+                    href={`/casse-du-siecle/${c.slug}`}
+                    className="block h-full rounded-xl border border-reconquete-gold/60 bg-reconquete-navy p-4 transition-colors hover:border-reconquete-gold"
+                  >
+                    {body}
+                  </Link>
+                ) : (
+                  <div className="h-full rounded-xl border border-white/5 bg-reconquete-navy/50 p-4 opacity-70">{body}</div>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <h2 className="flex items-center gap-3 font-display text-2xl font-bold sm:text-3xl">
           <BookOpen className="h-6 w-6 text-reconquete-gold" aria-hidden="true" />
-          Les pièces du dossier
+          Les pièces de la bande-annonce
         </h2>
         <ol className="mt-8 grid gap-4 sm:grid-cols-2">
           {pieces.map((p) => (

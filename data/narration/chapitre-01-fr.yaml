@@ -1,0 +1,70 @@
+# Voix off française de apps/web/public/animations/chapitre-01.html
+# (chapitre 1 « La scène du crime »). Régénérer :
+#   uv run --python 3.12 --with kokoro --with soundfile --with 'misaki[en]' --with pip --with pyyaml \
+#       python scripts/generate_narration.py data/narration/chapitre-01-fr.yaml
+#
+# `at` = seconde de la timeline où la phrase démarre. Débuts des scènes :
+# 0 Vol mensuel · 20 Nicolas Durand · 46 Deux chiffres · 72 Compteur · 98 Pas salarié ·
+# 120 Autopsie · 160 Fiche au clair · 196 Ligne par ligne · 282 Impôt sur l'impôt (fin 318).
+# Textes repris ou resserrés du chapitre 1 ; nombres en toutes lettres.
+engine: kokoro
+lang: f
+voice: ff_siwis
+speed: 1.05
+output: apps/web/public/animations/chapitre-01/narration-fr.mp3
+duration: 318
+
+cues:
+  # 1. Le vol mensuel
+  - { at: 0.5,   text: "« L'art de l'imposition consiste à plumer l'oie de façon à obtenir le plus de plumes avec le moins de cris possible. »" }
+  - { at: 8.4,   text: "Tous les mois, un vol a lieu chez vous. À heure fixe, en plein jour." }
+  - { at: 13.2,  text: "Le butin est considérable. La seule trace qu'il laisse : une feuille de papier." }
+  # 2. Nicolas Durand
+  - { at: 20.5,  text: "Voici Nicolas Durand. Un salarié comme des millions d'autres." }
+  - { at: 24.7,  text: "Il gagne deux mille soixante-dix-neuf euros nets par mois : le salaire médian. La moitié des Français gagne moins, l'autre moitié gagne plus." }
+  - { at: 34.2,  text: "Regardez sa fiche de paie. Quarante lignes, des taux, des sigles, deux colonnes." }
+  - { at: 39.8,  text: "Une langue qui n'est pas la nôtre. Une épée de Damoclès signée Cerfa." }
+  # 3. Deux chiffres seulement
+  - { at: 46.5,  text: "Ne lisez pas les quarante lignes. Regardez seulement deux endroits." }
+  - { at: 51.2,  text: "Ce que l'entreprise verse pour lui : trois mille neuf cent vingt-deux euros." }
+  - { at: 56.5,  text: "Ce qui arrive sur son compte : deux mille soixante-dix-neuf euros." }
+  - { at: 61.0,  text: "Entre les deux, mille huit cent quarante-deux euros ont disparu. Vous ne les voyez pas, vous ne les touchez pas, vous n'en décidez pas." }
+  # 4. Le compteur du casse
+  - { at: 72.5,  text: "Mille huit cent quarante-deux euros par mois." }
+  - { at: 76.0,  text: "Plus de vingt-deux mille euros par an." }
+  - { at: 79.0,  text: "Plus d'un million d'euros sur une carrière. De quoi acheter une maison comptant, au bord de la mer." }
+  - { at: 86.0,  text: "Et cela, au salaire médian. Si vous êtes deux à travailler, doublez tout." }
+  - { at: 91.3,  text: "Et on ne parle ici que des charges, avant la TVA et toutes les autres taxes." }
+  # 5. Pas salarié ? Pareil
+  - { at: 98.5,  text: "Vous n'êtes pas salarié ? Vous êtes victime du même casse." }
+  - { at: 102.7, text: "Artisan, commerçant, agriculteur, indépendant : vous recevez un appel de l'Urssaf, plus brutal encore." }
+  - { at: 109.8, text: "L'État est cet associé qui n'est jamais entré au capital, et qui repart avec plus de la moitié de vos bénéfices." }
+  # 6. Autopsie
+  - { at: 120.5, text: "Autopsie. Cinq lignes pour dire ce que vous gagnez, et pas deux qui tombent sur le même chiffre." }
+  - { at: 127.0, text: "Selon votre région, votre secteur, votre contrat : un virgule sept milliard de combinaisons possibles." }
+  - { at: 134.0, text: "Regardez les deux colonnes. On vous montre six cent quarante-quatre euros de cotisations." }
+  - { at: 140.1, text: "Mais il y a l'autre colonne, qu'on vous fait ignorer : mille cent vingt-deux euros de plus." }
+  - { at: 146.4, text: "Au total, mille sept cent soixante-six euros. Plus l'impôt sur le revenu." }
+  - { at: 151.5, text: "Quant au brut de deux mille huit cents euros, ce n'est qu'une étape de calcul, placée tout en haut pour tromper l'œil." }
+  # 7. La fiche remise au clair
+  - { at: 160.5, text: "Remettons cette fiche au clair, au centime près. Ce que vaut votre travail : trois mille neuf cent vingt-deux euros." }
+  - { at: 168.4, text: "La santé, la retraite, la famille, les accidents du travail, le chômage, les « autres », l'impôt." }
+  - { at: 180.2, text: "Il vous reste deux mille soixante-dix-neuf euros." }
+  - { at: 183.8, text: "Mille huit cent quarante-deux euros prélevés : quarante-sept pour cent. Avant même la TVA et les impôts locaux." }
+  # 8. Ligne par ligne
+  - { at: 196.6, text: "Ligne par ligne. La santé : quatre cent trente-neuf euros par mois." }
+  - { at: 201.2, text: "Cinquante-deux euros de consultations : six cent vingt-quatre euros par an. On ne paie rien chez le médecin ? C'est un mythe." }
+  - { at: 209.8, text: "Neuf euros de transport de malades : quatre mille six cent dix-sept euros sur une carrière." }
+  - { at: 217.4, text: "La retraite : huit cent soixante-seize euros par mois, vingt-deux pour cent de son travail." }
+  - { at: 223.8, text: "Pour une pension d'environ mille cinq cents euros. À peine cinq cents euros de plus que le minimum vieillesse." }
+  - { at: 234.4, text: "La famille. Les Durand versent cent quarante-deux euros d'allocations familiales, et touchent… cent quarante-deux euros." }
+  - { at: 242.6, text: "On vous prend l'argent, on le promène jusqu'au guichet, et on vous le rend. L'aller-retour, c'est vous qui le payez." }
+  - { at: 251.4, text: "Le chômage : cent dix-huit euros par mois. Sur une carrière, près de soixante mille euros cotisés pour en toucher dix-huit mille." }
+  - { at: 260.2, text: "Il aurait mieux fait de tout mettre sur un livret A." }
+  - { at: 265.4, text: "Et enfin, la ligne « Autres contributions » : cent soixante-douze euros." }
+  - { at: 270.6, text: "Quand on en est réduit à nommer un prélèvement « Autres », c'est qu'on a renoncé à justifier le casse. Cent soixante-douze euros misés sur votre lassitude." }
+  # 9. L'impôt sur l'impôt
+  - { at: 282.5, text: "Dernier chef-d'œuvre : l'impôt sur l'impôt. Net à payer : deux mille cent cinquante-six euros. Net imposable : deux mille trois cent six." }
+  - { at: 291.8, text: "Vous payez l'impôt sur cent cinquante euros jamais touchés : la part patronale de la mutuelle, et une partie de la CSG, elle-même imposée." }
+  - { at: 301.8, text: "Trois entourloupes en une seule ligne : c'est du grand art !" }
+  - { at: 306.6, text: "Une fiche de paie que l'on comprend est une fiche de paie qui révolte. Vous savez désormais lire la scène du crime." }

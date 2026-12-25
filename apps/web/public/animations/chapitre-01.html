@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapitre 1 — La scène du crime · Le casse du siècle</title>
+<meta name="description" content="Chapitre 1 du livre de Sarah Knafo, Le casse du siècle : la fiche de paie de Nicolas Durand, ligne par ligne.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+<script src="vendor/gsap.min.js"></script>
+<script src="lib/casse-engine.js"></script>
+<script>
+/*
+ * Chapitre 1 — « La scène du crime ».
+ * Chiffres : texte du chapitre et fiches de paie des pages 11 (bulletin complet)
+ * et 14 (fiche simplifiée) du livre. Voix off : data/narration/chapitre-01-fr.yaml.
+ */
+Casse.create({
+  prefix: "CHAPITRE 1",
+  right: "LE CASSE DU SIÈCLE · LA SCÈNE DU CRIME",
+  back: { href: "/casse-du-siecle", label: "← Le livre" },
+  audio: "chapitre-01/narration-fr.mp3",
+  build(A) {
+    const { W, C, F, nf, eur, el, txt, rect, g, tl, scene, counter, show, hide, grow, growY, heading, stamp, circleMark, typeLine, hbars } = A;
+
+    // ── Le bulletin de salaire de Nicolas Durand (page 11 du livre) ─────────
+    const SLIP = [
+      ["TRAITEMENT BRUT", "", "", "2 800,00", "", "", "b"],
+      ["SANTÉ", "", "", "", "", "", "s"],
+      ["Sécu. sociale maladie maternité inval. décès", "2 800,00", "", "", "7,00 %", "196,00"],
+      ["Complémentaire incapacité inval. décès TA", "2 800,00", "0,24 %", "6,72", "0,50 %", "14,00"],
+      ["Complémentaire santé", "", "", "50,00", "", "70,00"],
+      ["ACCIDENTS DU TRAVAIL – MALADIES PROF.", "2 800,00", "", "", "1,50 %", "42,00", "s"],
+      ["RETRAITE", "", "", "", "", "", "s"],
+      ["Sécurité sociale plafonnée", "2 800,00", "6,90 %", "193,20", "8,55 %", "239,40"],
+      ["Sécurité sociale déplafonnée", "2 800,00", "0,40 %", "11,20", "1,90 %", "53,20"],
+      ["Complémentaire tranche 1", "2 800,00", "4,01 %", "112,28", "6,01 %", "168,28"],
+      ["Complémentaire CET", "2 800,00", "0,14 %", "3,92", "0,21 %", "5,88"],
+      ["FAMILLE", "", "", "", "3,45 %", "96,60", "s"],
+      ["ASSURANCE-CHÔMAGE", "", "", "", "", "", "s"],
+      ["Chômage", "2 800,00", "", "", "4,00 %", "112,00"],
+      ["AGS", "2 800,00", "", "", "0,25 %", "7,00"],
+      ["AUTRES CONTRIBUTIONS DUES PAR L'EMPLOYEUR", "", "", "", "", "177,97", "s"],
+      ["CSG déductible de l'impôt sur le revenu", "2 751,00", "6,80 %", "187,07", "", ""],
+      ["CSG/CRDS non déductible de l'IR", "2 751,00", "2,90 %", "79,78", "", ""],
+      ["Réduction générale des cotisations patronales", "", "", "", "", "− 60,37"],
+      ["TOTAL DES COTISATIONS ET CONTRIBUTIONS", "", "", "644,17", "", "1 121,96", "b"],
+      ["MONTANT NET SOCIAL", "", "", "2 155,83", "", ""],
+      ["NET À PAYER AVANT IMPÔT SUR LE REVENU", "", "", "2 155,83", "", "", "b"],
+      ["Net imposable", "", "", "2 306", "", ""],
+      ["Total versé par l'employeur", "", "", "3 922", "", ""],
+      ["Impôt sur le revenu", "2 305,61", "3,3 %", "76,40", "", ""],
+      ["NET À PAYER AU SALARIÉ", "", "", "2 079,44", "", "", "b"],
+    ];
+    const SX = 960, SY = 290, SW = 860, RH = 24.5;
+    function drawSlip(parent, t0, stagger) {
+      const s = g(parent, { filter: "url(#soft)" });
+      rect(s, SX, SY, SW, 64 + SLIP.length * RH + 24, { fill: C.paper, rx: 6 });
+      const cols = [[SX + 470, "Base"], [SX + 545, "Taux"], [SX + 635, "Salarié"], [SX + 715, "Taux"], [SX + 830, "Employeur"]];
+      txt(s, SX + 24, SY + 38, "BULLETIN DE SALAIRE · NICOLAS DURAND", { font: F.type, size: 17, w: 700, fill: C.ink });
+      cols.forEach(([x, l]) => txt(s, x, SY + 38, l, { font: F.type, size: 13, w: 700, fill: C.inkSoft, anchor: "end" }));
+      rect(s, SX + 20, SY + 50, SW - 40, 1.5, { fill: C.ink, opacity: 0.6 });
+      const rows = SLIP.map((r, i) => {
+        const y = SY + 76 + i * RH, row = g(s), kind = r[6];
+        if (kind === "b") rect(row, SX + 16, y - 17, SW - 32, RH - 2, { fill: "#E9E1CF" });
+        txt(row, SX + 24, y, r[0], { font: F.type, size: kind === "s" ? 12.5 : 13.5, w: kind ? 700 : 400, fill: C.ink });
+        for (let j = 1; j <= 5; j++) if (r[j]) txt(row, cols[j - 1][0], y, r[j], { font: F.type, size: 13.5, w: kind === "b" ? 700 : 400, fill: C.ink, anchor: "end" });
+        if (stagger) show(row, t0 + i * stagger, { y: 6, duration: 0.3 });
+        return { row, y };
+      });
+      return { s, rows };
+    }
+
+    // ═══ 1. Le vol mensuel ═══════════════════════════════════════════════
+    scene("Le vol mensuel", 20, (root, at) => {
+      const q = txt(root, W / 2, 250, "« L'art de l'imposition consiste à plumer l'oie de façon à obtenir\nle plus de plumes avec le moins de cris possible. »", { font: F.serif, size: 38, w: 700, fill: C.text, anchor: "middle", italic: true, lh: 52 });
+      const qa = txt(root, W / 2, 345, "Formule attribuée à Jean-Baptiste Colbert", { font: F.mono, size: 18, w: 500, fill: C.muted, anchor: "middle", ls: 2 });
+      show(q, at(0.6)); show(qa, at(1.4));
+      const months = ["JAN", "FÉV", "MARS", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"];
+      months.forEach((m, i) => {
+        const x = 150 + i * 138, y = 470;
+        const k = g(root);
+        rect(k, x, y, 118, 82, { fill: C.paper, rx: 6 });
+        el("path", { d: `M${x} ${y} L${x + 59} ${y + 44} L${x + 118} ${y}`, fill: "none", stroke: C.paperLine, "stroke-width": 3 }, k);
+        txt(k, x + 59, y + 120, m, { font: F.mono, size: 18, w: 700, fill: C.muted, anchor: "middle" });
+        show(k, at(3.2 + i * 0.32), { y: -60, duration: 0.45, ease: "bounce.out" });
+        stamp(root, x + 59, y + 44, "VOL", -14, at(3.5 + i * 0.32), 22);
+      });
+      const l1 = txt(root, W / 2, 720, "Tous les mois, un vol a lieu chez vous. À heure fixe, en plein jour.", { size: 40, w: 700, fill: C.white, anchor: "middle" });
+      const l2 = txt(root, W / 2, 790, "Le butin est considérable. Le coupable n'est jamais inquiété.", { size: 32, w: 500, fill: C.muted, anchor: "middle" });
+      const l3 = txt(root, W / 2, 900, "La seule trace qu'il laisse : une feuille de papier.", { font: F.serif, size: 48, w: 900, fill: C.gold, anchor: "middle" });
+      show(l1, at(8.2)); show(l2, at(10.4)); show(l3, at(13.6));
+    });
+
+    // ═══ 2. Nicolas Durand ═══════════════════════════════════════════════
+    scene("Nicolas Durand", 26, (root, at) => {
+      heading(root, at, "Voici Nicolas Durand", "Un salarié, ni riche ni pauvre.");
+      const p = g(root);
+      el("circle", { cx: 230, cy: 410, r: 70, fill: C.navy2 }, p);
+      el("circle", { cx: 230, cy: 390, r: 26, fill: C.paper }, p);
+      el("path", { d: "M184 462 Q230 410 276 462 Z", fill: C.paper }, p);
+      txt(p, 330, 398, "Nicolas Durand", { font: F.serif, size: 44, w: 900, fill: C.white });
+      txt(p, 332, 440, "salarié · salaire médian", { size: 24, fill: C.muted });
+      show(p, at(1.2), { x: -30, y: 0 });
+      const net = txt(root, 120, 600, "", { font: F.serif, size: 110, w: 900, fill: C.gold });
+      counter(net, 0, 2079, at(2.4), 1.4, (v) => nf.format(Math.round(v)) + " €");
+      const netL = txt(root, 124, 645, "nets par mois", { size: 28, w: 600, fill: C.text });
+      show(net, at(2.4), { y: 0 }); show(netL, at(2.6));
+      // la moitié gagne moins, l'autre plus
+      const d = g(root);
+      rect(d, 120, 700, 360, 34, { fill: C.navy2, rx: 4 });
+      rect(d, 486, 700, 360, 34, { fill: C.blue, rx: 4 });
+      rect(d, 481, 688, 4, 58, { fill: C.gold });
+      txt(d, 300, 723, "50 % gagnent moins", { size: 19, w: 700, fill: C.white, anchor: "middle" });
+      txt(d, 666, 723, "50 % gagnent plus", { size: 19, w: 700, fill: C.white, anchor: "middle" });
+      show(d, at(4.8), { y: 10 });
+      // la fiche de paie et sa langue étrangère
+      drawSlip(root, at(6.5), 0.12);
+      const sig = ["TA", "T2", "AGS", "CSG/CRDS", "« plafonnée »", "« déplafonnée »", "CET", "Cerfa"];
+      sig.forEach((s, i) => {
+        const x = 140 + (i % 4) * 190, y = 830 + Math.floor(i / 4) * 64;
+        const k = g(root);
+        rect(k, x, y - 32, 172, 46, { fill: "rgba(230,57,70,.12)", stroke: C.red, rx: 23 });
+        txt(k, x + 86, y - 2, s, { font: F.mono, size: 18, w: 700, fill: C.red, anchor: "middle" });
+        show(k, at(11.5 + i * 0.35), { scale: 0.6, transformOrigin: "50% 50%", y: 0 });
+      });
+      const lang = txt(root, 140, 990, "Une langue qui n'est pas la nôtre.\n« Une épée de Damoclès signée Cerfa. »", { size: 24, w: 500, fill: C.muted, italic: true, lh: 34 });
+      show(lang, at(15.5));
+    });
+
+    // ═══ 3. Deux chiffres seulement ═════════════════════════════════════
+    scene("Deux chiffres seulement", 26, (root, at) => {
+      heading(root, at, "Ne lisez pas les quarante lignes", "Regardez seulement deux endroits.");
+      const slip = drawSlip(root, 0, 0);
+      const keep = [23, 25];
+      slip.rows.forEach((r, i) => { if (!keep.includes(i)) tl.to(r.row, { opacity: 0.18, duration: 0.6 }, at(1.6)); });
+      circleMark(root, SX + 330, slip.rows[23].y - 6, 330, 20, at(2.4));
+      circleMark(root, SX + 330, slip.rows[25].y - 6, 330, 20, at(4.6));
+      // le couloir sombre
+      const f = g(root);
+      const boxA = g(f);
+      rect(boxA, 120, 400, 230, 140, { fill: C.navy2, rx: 12 });
+      txt(boxA, 235, 446, "L'ENTREPRISE", { font: F.mono, size: 17, w: 700, fill: C.gold, anchor: "middle", ls: 2 });
+      txt(boxA, 235, 505, "3 922 €", { font: F.mono, size: 40, w: 700, fill: C.white, anchor: "middle" });
+      const boxB = g(f);
+      rect(boxB, 650, 400, 230, 140, { fill: C.navy2, rx: 12 });
+      txt(boxB, 765, 446, "SON COMPTE", { font: F.mono, size: 17, w: 700, fill: C.gold, anchor: "middle", ls: 2 });
+      const vB = txt(boxB, 765, 505, "", { font: F.mono, size: 40, w: 700, fill: C.white, anchor: "middle" });
+      counter(vB, 0, 2079, at(10.5), 1.2, eur);
+      const cor = rect(f, 360, 420, 280, 100, { fill: "url(#corridor)", stroke: C.line, rx: 4 });
+      show(boxA, at(3.2), { x: -20, y: 0 }); show(cor, at(6.6), { y: 0 }); show(boxB, at(7.2), { x: 20, y: 0 });
+      for (let i = 0; i < 10; i++) {
+        const c = el("circle", { cx: 360, cy: 470, r: 13, fill: C.gold }, f);
+        const lost = i % 2 === 0 || i === 9 ? false : true;
+        tl.fromTo(c, { x: 0, y: 0, opacity: 0 }, { opacity: 1, duration: 0.2 }, at(7.8 + i * 0.4));
+        if (lost) {
+          tl.to(c, { x: 140, duration: 0.6, ease: "none" }, at(7.8 + i * 0.4));
+          tl.to(c, { y: 250, attr: { fill: C.red }, duration: 0.7, ease: "power2.in" }, at(8.4 + i * 0.4));
+          tl.to(c, { opacity: 0, duration: 0.3 }, at(9.0 + i * 0.4));
+        } else {
+          tl.to(c, { x: 290, duration: 1.0, ease: "none" }, at(7.8 + i * 0.4));
+          tl.to(c, { opacity: 0, duration: 0.2 }, at(8.8 + i * 0.4));
+        }
+      }
+      const lost = txt(f, 500, 790, "", { font: F.mono, size: 52, w: 700, fill: C.red, anchor: "middle" });
+      counter(lost, 0, 1842, at(9.4), 2.4, (v) => "− " + eur(v));
+      const lostL = txt(f, 500, 836, "disparus en chemin, à l'abri des regards", { size: 24, w: 600, fill: C.red, anchor: "middle" });
+      show(lost, at(9.4), { y: 0 }); show(lostL, at(10.2));
+      const cap = txt(root, 120, 920, "Cette moitié qui disparaît, vous ne la voyez pas,\nvous ne la touchez pas, vous n'en décidez pas.\nOn vous l'a prise avant même que vous n'y pensiez.", { size: 24, w: 500, fill: C.text, lh: 34 });
+      show(cap, at(15));
+    });
+
+    // ═══ 4. Le compteur du casse ═════════════════════════════════════════
+    scene("Le compteur du casse", 26, (root, at) => {
+      heading(root, at, "Le compteur du casse", "Au salaire médian, comme la moitié des Français.");
+      const rows = [["PAR MOIS", 1842, (v) => eur(v), 1.4, 64, C.white], ["PAR AN", 22000, (v) => "+ de " + eur(v), 4.2, 64, C.white], ["SUR UNE CARRIÈRE", 1000000, (v) => "+ de " + eur(v), 7.0, 84, C.red]];
+      rows.forEach((r, i) => {
+        const y = 380 + i * 170;
+        const l = txt(root, 120, y, r[0], { font: F.mono, size: 22, w: 700, fill: C.gold, ls: 3 });
+        const v = txt(root, 120, y + 84, "", { font: F.mono, size: r[4], w: 700, fill: r[5] });
+        counter(v, 0, r[1], at(r[3]), 1.6, r[2]);
+        show(l, at(r[3])); show(v, at(r[3]), { y: 0 });
+      });
+      // la maison au bord de la mer
+      const hs = g(root);
+      el("circle", { cx: 1620, cy: 400, r: 56, fill: C.gold, opacity: 0.9 }, hs);
+      rect(hs, 1180, 560, 330, 210, { fill: C.paper, rx: 4 });
+      el("path", { d: "M1150 570 L1345 420 L1540 570 Z", fill: C.red }, hs);
+      rect(hs, 1310, 650, 70, 120, { fill: C.navy2 });
+      rect(hs, 1210, 610, 70, 60, { fill: C.blue }); rect(hs, 1410, 610, 70, 60, { fill: C.blue });
+      for (let i = 0; i < 3; i++) el("path", { d: `M1060 ${820 + i * 40} q 45 -22 90 0 t 90 0 t 90 0 t 90 0 t 90 0 t 90 0 t 90 0 t 90 0`, fill: "none", stroke: C.blue, "stroke-width": 6, "stroke-linecap": "round", opacity: 0.8 - i * 0.2 }, hs);
+      show(hs, at(9.0), { y: 30 });
+      const hl = txt(root, 1420, 990, "De quoi acheter une maison comptant, au bord de la mer.", { size: 26, w: 600, fill: C.text, anchor: "middle" });
+      show(hl, at(9.6));
+      const two = g(root);
+      txt(two, 120, 930, "Vous êtes deux à travailler ? Doublez tout.", { size: 34, w: 800, fill: C.white });
+      txt(two, 120, 980, "Et avant la TVA, les impôts locaux, le carburant…", { size: 24, fill: C.muted, italic: true });
+      show(two, at(14.2));
+      stamp(root, 900, 916, "× 2", -8, at(15.4), 34);
+    });
+
+    // ═══ 5. Pas salarié ? Pareil ═════════════════════════════════════════
+    scene("Pas salarié ? Pareil", 22, (root, at) => {
+      heading(root, at, "Pas salarié ? Même casse", "Pas de fiche de paie, mais un appel de l'Urssaf, plus brutal encore.");
+      const letter = g(root, { filter: "url(#soft)", transform: "rotate(-3 440 640)" });
+      rect(letter, 160, 330, 560, 600, { fill: C.paper, rx: 6 });
+      txt(letter, 200, 395, "URSSAF", { font: F.type, size: 40, w: 700, fill: C.ink });
+      txt(letter, 200, 435, "Appel de cotisations", { font: F.type, size: 22, fill: C.inkSoft });
+      for (let i = 0; i < 9; i++) rect(letter, 200, 480 + i * 30, 240 + (i * 53) % 220, 8, { fill: C.paperLine, rx: 4 });
+      txt(letter, 200, 800, "MONTANT À RÉGLER", { font: F.type, size: 22, w: 700, fill: C.ink });
+      txt(letter, 200, 860, "Avant le 15", { font: F.type, size: 22, fill: C.red, w: 700 });
+      show(letter, at(1.2), { y: 60, rotation: 6, transformOrigin: "50% 50%" });
+      const icons = {
+        "Artisan": (k, x, y) => { el("rect", { x: x - 6, y: y - 10, width: 12, height: 60, rx: 3, fill: C.gold, transform: `rotate(-35 ${x} ${y + 20})` }, k); el("rect", { x: x - 30, y: y - 26, width: 56, height: 22, rx: 4, fill: C.paper, transform: `rotate(-35 ${x} ${y + 20})` }, k); },
+        "Commerçant": (k, x, y) => { rect(k, x - 34, y - 6, 68, 50, { fill: C.paper, rx: 3 }); for (let i = 0; i < 4; i++) el("path", { d: `M${x - 40 + i * 20} ${y - 6} l10 -26 l10 26 Z`, fill: i % 2 ? C.paper : C.red }, k); rect(k, x - 10, y + 16, 20, 28, { fill: C.navy2 }); },
+        "Agriculteur": (k, x, y) => { rect(k, x - 32, y - 18, 44, 30, { fill: C.red, rx: 4 }); rect(k, x + 4, y - 34, 24, 22, { fill: C.paper, rx: 3 }); el("circle", { cx: x - 18, cy: y + 26, r: 18, fill: "none", stroke: C.paper, "stroke-width": 7 }, k); el("circle", { cx: x + 24, cy: y + 30, r: 12, fill: "none", stroke: C.paper, "stroke-width": 6 }, k); },
+        "Indépendant": (k, x, y) => { rect(k, x - 36, y - 10, 72, 50, { fill: C.gold, rx: 6 }); rect(k, x - 14, y - 24, 28, 16, { fill: "none", stroke: C.gold, "stroke-width": 5, rx: 4 }); rect(k, x - 36, y + 8, 72, 4, { fill: C.bg, opacity: 0.4 }); },
+      };
+      Object.keys(icons).forEach((name, i) => {
+        const x = 880 + (i % 2) * 470, y = 330 + Math.floor(i / 2) * 230;
+        const k = g(root);
+        rect(k, x, y, 440, 200, { fill: "rgba(27,42,78,.8)", stroke: C.line, rx: 14 });
+        icons[name](k, x + 90, y + 90);
+        txt(k, x + 180, y + 110, name, { font: F.serif, size: 38, w: 900, fill: C.white });
+        show(k, at(3.4 + i * 0.6), { y: 30 });
+      });
+      const q = txt(root, 880, 840, "« L'État est cet associé qui n'est jamais entré au capital,\nqui ne prend aucun risque, et qui repart pourtant\navec plus de la moitié de vos bénéfices. »", { font: F.serif, size: 30, w: 700, fill: C.gold, italic: true, lh: 42 });
+      show(q, at(7.6));
+      const v = txt(root, W / 2, 1020, "La victime a mille visages. Elle porte toujours le même nom : le vôtre.", { size: 28, w: 700, fill: C.white, anchor: "middle" });
+      show(v, at(17.2));
+    });
+
+    // ═══ 6. Autopsie : le maquillage ═════════════════════════════════════
+    scene("Autopsie : le maquillage", 40, (root, at) => {
+      heading(root, at, "Autopsie", "Ligne par ligne, sigle par sigle : par où s'est enfuie la moitié de votre travail ?");
+      txt(root, 120, 340, "CINQ « NETS », PAS DEUX IDENTIQUES", { font: F.mono, size: 20, w: 700, fill: C.gold, ls: 3 });
+      const nets = [["Traitement brut", "2 800,00 €"], ["Montant net social", "2 155,83 €"], ["Net imposable", "2 306,00 €"], ["Net à payer avant impôt", "2 155,83 €"], ["Net à payer au salarié", "2 079,44 €"]];
+      nets.forEach((n, i) => {
+        const y = 392 + i * 46;
+        typeLine(root, 120, y, 760, n[0], { font: F.type, size: 28, fill: C.text }, at(1.4 + i * 0.7), 0.6);
+        show(txt(root, 880, y, n[1], { font: F.type, size: 28, w: 700, fill: C.white, anchor: "end" }), at(1.9 + i * 0.7), { y: 0 });
+      });
+      rect(root, 120, 404 + 4 * 46 + 12, 760, 1, { fill: C.line });
+      const comb = txt(root, 1000, 430, "", { font: F.serif, size: 96, w: 900, fill: C.gold });
+      counter(comb, 0, 1.7, at(7.2), 1.6, (v) => A.nf1.format(v) + " milliard");
+      const combL = txt(root, 1004, 480, "de combinaisons possibles pour calculer votre salaire,\nselon la région, le secteur, la taille de l'entreprise, le contrat…", { size: 24, fill: C.text, lh: 34 });
+      show(comb, at(7.2), { y: 0 }); show(combL, at(7.6));
+      // les deux colonnes
+      const cols = g(root);
+      rect(cols, 120, 640, 1680, 1, { fill: C.line });
+      txt(cols, 120, 700, "LA COLONNE QU'ON VOUS MONTRE", { font: F.mono, size: 18, w: 700, fill: C.muted, ls: 2 });
+      txt(cols, 1000, 700, "LA COLONNE QU'ON VOUS CACHE", { font: F.mono, size: 18, w: 700, fill: C.red, ls: 2 });
+      show(cols, at(13.4));
+      const s1 = rect(root, 120, 730, 644 * 0.6, 70, { fill: C.navy2, rx: 6 });
+      const s1v = txt(root, 140, 778, "Cotisations salariales : 644 €", { size: 28, w: 700, fill: C.white });
+      grow(s1, at(14.2)); show(s1v, at(14.6), { y: 0 });
+      const hidden = rect(root, 1000, 730, 1122 * 0.6, 70, { fill: "rgba(230,57,70,.08)", stroke: C.red, "stroke-dasharray": "10 8", "stroke-width": 2, rx: 6 });
+      const s2v = txt(root, 1020, 778, "Cotisations « patronales » : 1 122 €", { size: 28, w: 700, fill: C.white });
+      show(hidden, at(20.2), { y: 0 }); show(s2v, at(20.6), { y: 0 });
+      tl.to(hidden, { attr: { fill: C.red }, duration: 0.6 }, at(22.6));
+      const eq = txt(root, 120, 890, "644 € + 1 122 € =", { font: F.mono, size: 44, w: 700, fill: C.text });
+      const tot = txt(root, 620, 890, "", { font: F.mono, size: 64, w: 700, fill: C.red });
+      counter(tot, 644, 1766, at(26.6), 1.4, eur);
+      const ir = txt(root, 1000, 880, "… sans compter l'impôt sur le revenu : 76 € de plus.", { size: 26, fill: C.muted });
+      show(eq, at(26.2), { y: 0 }); show(tot, at(26.6), { y: 0 }); show(ir, at(28.6));
+      const brut = txt(root, 120, 980, "Et le « brut » de 2 800 € ? 3 922 − 1 122 : une simple étape de calcul, placée tout en haut pour tromper l'œil.", { size: 25, w: 600, fill: C.gold });
+      show(brut, at(31.4));
+    });
+
+    // ═══ 7. La fiche remise au clair ═════════════════════════════════════
+    scene("La fiche remise au clair", 36, (root, at) => {
+      heading(root, at, "La même fiche, remise au clair", "Au centime près. Mais cette fois, vous voyez tout.");
+      const lines = [
+        ["Ce que vaut votre travail", 3922, "top"], ["Santé", 439, "#E63946"], ["Retraite", 876, "#C41E2A"], ["Famille", 121, "#F07167"],
+        ["Accidents du travail", 41, "#9D2235"], ["Assurance-chômage", 118, "#E85D75"], ["Autres contributions", 172, "#B5485B"],
+        ["Impôt sur le revenu", 76, "#7A1F2B"], ["Il vous reste", 2079, "rest"],
+      ];
+      const BX = 1180, BW = 230, BY = 300, BH = 690, k = BH / 3922;
+      const frame = rect(root, BX - 6, BY - 6, BW + 12, BH + 12, { fill: "none", stroke: C.line, rx: 8 });
+      show(frame, at(1.0), { y: 0 });
+      let yb = BY;
+      lines.forEach((l, i) => {
+        const y = 340 + i * 66, t = at(i === 0 ? 1.6 : i === 8 ? 20.0 : 7.4 + i * 1.2);
+        const top = l[2] === "top", rest = l[2] === "rest";
+        const lab = txt(root, 120, y, l[0], { size: top || rest ? 32 : 30, w: top || rest ? 800 : 500, fill: rest ? C.gold : C.white });
+        const val = txt(root, 860, y, "", { font: F.mono, size: top || rest ? 34 : 30, w: 700, fill: rest ? C.gold : (top ? C.white : C.red), anchor: "end" });
+        counter(val, 0, l[1], t, 0.8, (v) => (top || rest ? "" : "− ") + eur(v));
+        show(lab, t, { y: 0, x: -14 }); show(val, t, { y: 0 });
+        if (top) { rect(root, 120, y + 22, 740, 1.5, { fill: C.line }); return; }
+        const h = l[1] * k, seg = rect(root, BX, yb, BW, Math.max(2, h - 2), { fill: rest ? C.gold : l[2], rx: 3 });
+        growY(seg, t, { transformOrigin: "50% 0%" });
+        if (h > 30) { const sv = txt(root, BX + BW + 22, yb + h / 2 + 9, `${l[0]} · ${nf.format(l[1])} €`, { size: 22, w: 600, fill: rest ? C.gold : C.text }); show(sv, t + 0.3, { y: 0 }); }
+        yb += h;
+      });
+      const brace = g(root);
+      const hp = (3922 - 2079) * k;
+      el("path", { d: `M${BX - 30} ${BY} q -20 0 -20 20 v ${hp / 2 - 40} q 0 20 -20 20 q 20 0 20 20 v ${hp / 2 - 40} q 0 20 20 20`, fill: "none", stroke: C.red, "stroke-width": 4 }, brace);
+      txt(brace, BX - 90, BY + hp / 2 - 10, "1 842 €", { font: F.mono, size: 40, w: 700, fill: C.red, anchor: "end" });
+      txt(brace, BX - 90, BY + hp / 2 + 32, "prélevés · 47 %", { size: 24, w: 700, fill: C.red, anchor: "end" });
+      show(brace, at(23.2), { x: 20, y: 0 });
+      const cap = txt(root, 120, 950, "Avant même la TVA, les impôts locaux et les taxes,\non lui a déjà pris près de la moitié de son salaire.", { size: 24, fill: C.muted, italic: true, lh: 34 });
+      show(cap, at(26.0));
+    });
+
+    // ═══ 8. Ligne par ligne ══════════════════════════════════════════════
+    scene("Ligne par ligne", 86, (root, at) => {
+      heading(root, at, "Ligne par ligne", "Ce que vous payez vraiment, et ce que vous en recevez.");
+      const tabs = ["SANTÉ", "RETRAITE", "FAMILLE", "CHÔMAGE", "« AUTRES »"];
+      const spans = [[1.0, 21.0], [21.0, 38.0], [38.0, 55.0], [55.0, 69.0], [69.0, 85.4]];
+      const tabEls = tabs.map((t, i) => {
+        const x = 120 + i * 230;
+        const tg = g(root);
+        rect(tg, x, 290, 214, 44, { fill: C.navy, stroke: C.line, rx: 22 });
+        txt(tg, x + 107, 319, t, { font: F.mono, size: 17, w: 700, fill: C.muted, anchor: "middle", ls: 2 });
+        show(tg, at(0.6 + i * 0.1), { y: -10 });
+        tl.to(tg.firstChild, { attr: { fill: C.gold }, duration: 0.3 }, at(spans[i][0]));
+        tl.to(tg.lastChild, { attr: { fill: C.bg }, duration: 0.3 }, at(spans[i][0]));
+        tl.to(tg.firstChild, { attr: { fill: C.navy }, duration: 0.3 }, at(spans[i][1]));
+        tl.to(tg.lastChild, { attr: { fill: C.muted }, duration: 0.3 }, at(spans[i][1]));
+        return tg;
+      });
+      void tabEls;
+      const panel = (i) => { const p = g(root); show(p, at(spans[i][0] + 0.2), { y: 24 }); hide(p, at(spans[i][1] - 0.5)); return p; };
+
+      // a. Santé — 439 €
+      const pa = panel(0);
+      txt(pa, 120, 400, "SANTÉ · 439 € PAR MOIS, EN 13 LIGNES", { font: F.mono, size: 18, w: 700, fill: C.gold, ls: 2 });
+      hbars(pa, at, 120, 418, [["Hôpitaux", 147, true], ["Consultations médicales", 52, true], ["Médicaments remboursés", 50], ["Soins dentaires et optiques", 44], ["Autres", 23], ["Ehpad", 22], ["Établissements handicap", 19], ["Kiné, psychologues…", 18], ["Matériel médical", 17], ["Arrêts de travail", 16], ["Soins infirmiers", 13], ["Biologie", 10], ["Transport de malades", 9, true]],
+        { t: spans[0][0] + 0.6, step: 0.12, scale: 3, labelW: 330, rowH: 44, size: 21, unit: " €" });
+      const ca = txt(pa, 1120, 480, "Consultations : 52 € par mois,\nsoit 624 € par an.", { font: F.serif, size: 38, w: 900, fill: C.white, lh: 50 });
+      const cb = txt(pa, 1120, 600, "On vous parle d'un pays « où l'on ne paie rien\nchez le médecin ». C'est un mythe : vous payez plein pot,\npuis vous attendez des mois un spécialiste.", { size: 23, fill: C.muted, lh: 33 });
+      const cc = txt(pa, 1120, 790, "Transport de malades : 9 € par mois,\n4 617 € sur une carrière.", { font: F.serif, size: 34, w: 900, fill: C.white, lh: 46 });
+      const cd = txt(pa, 1120, 900, "Le jour où il vous en faut une, une ambulance coûte 150 €.", { size: 23, fill: C.gold, w: 600 });
+      show(ca, at(5.2)); show(cb, at(8.6)); show(cc, at(13.8)); show(cd, at(16.0));
+
+      // b. Retraite — 876 €
+      const pb = panel(1);
+      const r1 = txt(pb, 120, 520, "876 €", { font: F.serif, size: 150, w: 900, fill: C.red });
+      txt(pb, 124, 580, "de cotisations retraite par mois : 22 % de son travail", { size: 28, w: 600, fill: C.text });
+      txt(pb, 1060, 430, "APRÈS TOUTE UNE CARRIÈRE, À 64 ANS", { font: F.mono, size: 18, w: 700, fill: C.gold, ls: 2 });
+      hbars(pb, at, 1060, 450, [["Sa pension", 1500], ["Minimum vieillesse", 1000]], { t: spans[1][0] + 1.6, step: 0.4, scale: 0.26, labelW: 270, rowH: 80, unit: " €" });
+      txt(pb, 1060, 650, "à peine 500 € de plus que le minimum vieillesse, versé même sans avoir cotisé", { size: 20, fill: C.muted, italic: true });
+      const qb = txt(pb, W / 2, 820, "« Dans n'importe quelle affaire, un tel écart entre la mise et le gain\ns'appelle une escroquerie. Ici, ils appellent cela un acquis social. »", { font: F.serif, size: 34, w: 700, fill: C.gold, italic: true, anchor: "middle", lh: 48 });
+      show(qb, at(spans[1][0] + 8.0));
+      void r1;
+
+      // c. Famille — l'aller-retour
+      const pc = panel(2);
+      const fam = g(pc);
+      rect(fam, 160, 450, 380, 200, { fill: C.navy2, rx: 16 });
+      txt(fam, 350, 520, "LES DURAND", { font: F.mono, size: 20, w: 700, fill: C.gold, anchor: "middle", ls: 2 });
+      txt(fam, 350, 590, "71 € + 71 €", { font: F.mono, size: 44, w: 700, fill: C.white, anchor: "middle" });
+      const caf = g(pc);
+      rect(caf, 1380, 450, 380, 200, { fill: C.navy, stroke: C.line, rx: 16 });
+      txt(caf, 1570, 520, "LE GUICHET", { font: F.mono, size: 20, w: 700, fill: C.gold, anchor: "middle", ls: 2 });
+      txt(caf, 1570, 580, "compter, tamponner,\nrecompter…", { size: 22, fill: C.muted, anchor: "middle", lh: 30 });
+      const go = el("path", { d: "M560 500 C 900 380, 1050 380, 1370 500", fill: "none", stroke: C.gold, "stroke-width": 5, "stroke-dasharray": "14 10" }, pc);
+      const back = el("path", { d: "M1370 600 C 1050 720, 900 720, 560 600", fill: "none", stroke: C.blue, "stroke-width": 5, "stroke-dasharray": "14 10" }, pc);
+      txt(pc, 965, 395, "vous versez 142 €", { size: 26, w: 700, fill: C.gold, anchor: "middle" });
+      txt(pc, 965, 735, "vous touchez 142 €", { size: 26, w: 700, fill: C.blue, anchor: "middle" });
+      const coin = el("circle", { r: 18, fill: C.gold, cx: 560, cy: 500 }, pc);
+      tl.to(coin, { attr: { cx: 1370 }, duration: 1.6, ease: "power1.inOut" }, at(spans[2][0] + 1.4));
+      tl.to(coin, { attr: { cy: 600, fill: C.blue }, duration: 0.4 }, at(spans[2][0] + 3.0));
+      tl.to(coin, { attr: { cx: 560 }, duration: 1.6, ease: "power1.inOut" }, at(spans[2][0] + 3.4));
+      void go; void back;
+      const fc = txt(pc, W / 2, 850, "Suspense insoutenable… c'est la même somme. Mais l'aller-retour, c'est vous qui le payez.", { size: 30, w: 700, fill: C.white, anchor: "middle" });
+      const fd = txt(pc, W / 2, 920, "Et 2 × 9 € par mois d'allocation de rentrée scolaire… à laquelle ils n'ont pas droit.", { size: 25, fill: C.muted, anchor: "middle", italic: true });
+      show(fc, at(spans[2][0] + 8.4)); show(fd, at(spans[2][0] + 11.0));
+
+      // d. Chômage — 118 €
+      const pd = panel(3);
+      txt(pd, 120, 520, "118 €", { font: F.serif, size: 150, w: 900, fill: C.red });
+      txt(pd, 124, 580, "par mois, 1 416 € par an d'assurance-chômage", { size: 28, w: 600, fill: C.text });
+      txt(pd, 1000, 430, "42 ANS DE TRAVAIL, UNE ANNÉE DE CHÔMAGE", { font: F.mono, size: 18, w: 700, fill: C.gold, ls: 2 });
+      hbars(pd, at, 1000, 450, [["Cotisé", 60000, true], ["Touché", 18000]], { t: spans[3][0] + 1.4, step: 0.4, scale: 0.0085, labelW: 170, rowH: 80, unit: " €" });
+      const dq = txt(pd, 120, 760, "Pour récupérer sa mise, il lui faudrait plus de trois ans sans emploi.\nIl aurait mieux fait de tout mettre sur un livret A.", { size: 30, w: 600, fill: C.white, lh: 44 });
+      const dr = txt(pd, 120, 900, "Rien que les frais de fonctionnement de France Travail : 13 € par mois.", { size: 26, fill: C.gold, w: 600 });
+      show(dq, at(spans[3][0] + 5.0)); show(dr, at(spans[3][0] + 9.0));
+
+      // e. « Autres » — 172 €
+      const pe = panel(4);
+      txt(pe, 120, 520, "172 €", { font: F.serif, size: 150, w: 900, fill: C.red });
+      txt(pe, 124, 580, "« Autres contributions dues par l'employeur »", { size: 28, w: 600, fill: C.text, italic: true });
+      txt(pe, 1000, 430, "CE QUE CACHE LA LIGNE « AUTRES »", { font: F.mono, size: 18, w: 700, fill: C.gold, ls: 2 });
+      hbars(pe, at, 1000, 450, [["Versement mobilité", 94], ["Formation pro.", 45], ["Logement", 26], ["Divers", 8]], { t: spans[4][0] + 1.4, step: 0.25, scale: 4, labelW: 330, rowH: 66, unit: " €" });
+      const eq = txt(pe, W / 2, 860, "« Quand on en est réduit à nommer un prélèvement “Autres”,\nc'est qu'on a renoncé à justifier le casse. 172 euros misés sur votre lassitude. »", { font: F.serif, size: 32, w: 700, fill: C.gold, italic: true, anchor: "middle", lh: 46 });
+      show(eq, at(spans[4][0] + 5.4));
+    });
+
+    // ═══ 9. L'impôt sur l'impôt, et le verdict du chapitre ═══════════════
+    scene("L'impôt sur l'impôt", 36, (root, at) => {
+      const part = g(root);
+      heading(part, at, "L'impôt sur l'impôt", "Un chef-d'œuvre dont seul le fisc français est capable.");
+      const L1 = txt(part, 120, 400, "Net à payer avant impôt", { font: F.type, size: 36, fill: C.text });
+      const V1 = txt(part, 900, 400, "2 156 €", { font: F.type, size: 40, w: 700, fill: C.white, anchor: "end" });
+      const L2 = txt(part, 120, 470, "Net imposable", { font: F.type, size: 36, fill: C.text });
+      const V2 = txt(part, 900, 470, "2 306 €", { font: F.type, size: 40, w: 700, fill: C.red, anchor: "end" });
+      show([L1, V1], at(1.2), { x: -14, y: 0 }); show([L2, V2], at(4.6), { x: -14, y: 0 });
+      const diff = txt(part, 1000, 450, "+ 150 €", { font: F.serif, size: 90, w: 900, fill: C.red });
+      const diffL = txt(part, 1004, 500, "d'impôt sur un revenu jamais touché", { size: 26, w: 600, fill: C.text });
+      show(diff, at(9.0), { scale: 0.8, transformOrigin: "0% 50%", y: 0 }); show(diffL, at(9.4));
+      const items = [["70 €", "La part patronale de votre mutuelle : obligatoire, choisie par d'autres,\njamais touchée, mais imposable depuis 2013."], ["80 €", "La CSG/CRDS « non déductible » : une partie d'un impôt,\nelle-même soumise à l'impôt."]];
+      items.forEach((it, i) => {
+        const y = 610 + i * 140, k = g(part);
+        rect(k, 120, y - 50, 8, 100, { fill: C.gold });
+        txt(k, 150, y + 10, it[0], { font: F.mono, size: 54, w: 700, fill: C.gold });
+        txt(k, 360, y - 8, it[1], { size: 26, fill: C.text, lh: 36 });
+        show(k, at(11.4 + i * 3.4), { x: -20, y: 0 });
+      });
+      const art = txt(part, W / 2, 970, "« Trois entourloupes en une seule ligne : c'est du grand art ! »", { font: F.serif, size: 34, w: 700, fill: C.gold, italic: true, anchor: "middle" });
+      show(art, at(19.8));
+      tl.to(part, { opacity: 0, y: -30, duration: 0.8, ease: "power2.in" }, at(23.6));
+      // fin du chapitre
+      const end = g(root);
+      txt(end, W / 2, 420, "Une fiche de paie que l'on comprend", { font: F.serif, size: 70, w: 900, fill: C.white, anchor: "middle" });
+      txt(end, W / 2, 510, "est une fiche de paie qui révolte.", { font: F.serif, size: 70, w: 900, fill: C.gold, anchor: "middle", italic: true });
+      rect(end, W / 2 - 60, 570, 120, 3, { fill: C.red });
+      txt(end, W / 2, 650, "Vous savez désormais lire la scène du crime.", { size: 32, w: 600, fill: C.text, anchor: "middle" });
+      txt(end, W / 2, 740, "Faites le test avec votre propre fiche de paie sur sarahknafo.fr", { size: 26, fill: C.muted, anchor: "middle" });
+      txt(end, W / 2, 860, "CHAPITRE SUIVANT · LES LOIS DE L'ENQUÊTEUR →", { font: F.mono, size: 22, w: 700, fill: C.gold, anchor: "middle", ls: 3 });
+      show(end, at(24.4), { y: 20, duration: 1.0 });
+    }, true);
+  },
+});
+</script>
+</body>
+</html>
